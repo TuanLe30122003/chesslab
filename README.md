@@ -26,7 +26,7 @@ Khi cơ sở dữ liệu tắt, bàn cờ, engine và tra cứu khai cuộc vẫ
 | Tổng quan | Gõ nước đi để tìm nhanh, mở lại việc đang làm |
 | Khai cuộc | Tìm theo tên (Anh hoặc Việt), ECO, nước đi, FEN, PGN; duyệt cây khai cuộc |
 | Chi tiết khai cuộc | Mục tiêu khai cuộc, kế hoạch trung cuộc cho từng bên, hướng dẫn tàn cuộc |
-| Phân tích | Đi cho cả hai bên, Stockfish chấm từng nước |
+| Phân tích | Đi cho cả hai bên, Stockfish chấm từng nước; tab Top 5 liệt kê 5 nước tốt nhất của thế cờ đang xem |
 | Nghiên cứu | Cây nhiều nhánh, ghi chú, mũi tên, tự lưu |
 | Repertoire | Khai cuộc của bạn theo màu quân, tiến độ học, nước cần nhớ |
 

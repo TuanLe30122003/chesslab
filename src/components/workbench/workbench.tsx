@@ -17,6 +17,7 @@ import { EnginePanel } from "./engine-panel";
 import { EvalGraph } from "./eval-graph";
 import { MovePanel } from "./move-panel";
 import { StrategyPanel } from "./strategy-panel";
+import { TopMovesPanel } from "./top-moves-panel";
 
 export interface ExtraTab {
   value: string;
@@ -27,6 +28,7 @@ export interface ExtraTab {
 function SidePanels({ extraTabs }: { extraTabs: ExtraTab[] }) {
   const tabs: ExtraTab[] = [
     { value: "moves", label: "Nước đi", content: <MovePanel /> },
+    { value: "top", label: "Top 5", content: <TopMovesPanel /> },
     { value: "book", label: "Khai cuộc", content: <BookPanel /> },
     { value: "strategy", label: "Chiến lược", content: <StrategyPanel /> },
     { value: "notes", label: "Ghi chú", content: <AnnotationEditor /> },

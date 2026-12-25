@@ -88,3 +88,44 @@ test("the engine can be switched off", async ({ page }) => {
   await page.getByLabel("Bật Stockfish").click();
   await expect(page.getByText(/Độ sâu \d+\/\d+/)).toBeHidden();
 });
+
+test("lists the five best moves of the position on the board", async ({
+  page,
+}) => {
+  await page.getByRole("tab", { name: "Top 5" }).click();
+  const panel = shown(page, "top-moves");
+  const rows = panel.getByRole("listitem").getByRole("button");
+  await expect(panel).toHaveAttribute("data-complete", "true", {
+    timeout: 30_000,
+  });
+  await expect(rows).toHaveCount(5);
+  await expect(panel).toContainText("Đến lượt Trắng");
+  await expect(rows.first()).toContainText("Nước tốt nhất");
+  await expect(
+    page.getByRole("list", { name: "Biến thể tốt nhất" }).getByRole("listitem"),
+  ).toHaveCount(3);
+
+  await rows.nth(1).click();
+  await expect(panel).toContainText("Đến lượt Đen");
+  await expect(panel).toHaveAttribute("data-complete", "true", {
+    timeout: 30_000,
+  });
+  await expect(rows).toHaveCount(5);
+  await expect(rows.first()).toContainText("1...");
+});
+
+test("shows fewer moves when the position has fewer", async ({ page }) => {
+  await page.getByRole("button", { name: "Nhập" }).click();
+  await page.getByLabel("FEN, PGN hoặc nước đi").fill("7k/8/8/8/8/8/r7/7K w - - 0 1");
+  await page.getByRole("button", { name: "Nhập vào bàn cờ" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.getByRole("tab", { name: "Top 5" }).click();
+  await expect(page.getByText("Thế cờ này chỉ có 1 nước hợp lệ.")).toBeVisible();
+});
+
+test("the top moves tab can switch the engine back on", async ({ page }) => {
+  await page.getByLabel("Bật Stockfish").click();
+  await page.getByRole("tab", { name: "Top 5" }).click();
+  await page.getByRole("button", { name: "Bật Stockfish" }).click();
+  await expect(shown(page, "top-moves")).toBeVisible();
+});

@@ -102,11 +102,15 @@ let lookups = 0;
 let checked = new Set<string>();
 let liveTimer: ReturnType<typeof setTimeout> | null = null;
 let liveNext: LiveSearch | null = null;
+const lineRequests = new Set<{ lines: number }>();
 
 const { getState: get, setState: set } = useEngineStore;
 
 const toEvalLines = (lines: InfoLine[]): EvalLine[] =>
   lines.map(({ score, depth, pv }) => ({ score, depth, pv: pv.slice(0, 16) }));
+
+const linesWanted = () =>
+  Math.max(get().multipv, ...[...lineRequests].map(({ lines }) => lines));
 
 const cacheId = () => VARIANTS[get().variant].cacheId;
 
@@ -247,7 +251,7 @@ function pump() {
     line: context.line,
     evaluations: state.evaluations,
     depth: state.depth,
-    multipv: state.multipv,
+    multipv: linesWanted(),
     surveyAllowed: lookups === 0,
   });
   if (!task) {
@@ -305,6 +309,16 @@ export function setEngineContext(next: Context | null) {
     .filter((key) => !finished.has(key));
   if (pendingKeys.length > 0) void lookup(pendingKeys);
   pump();
+}
+
+export function requestLines(lines: number) {
+  const request = { lines };
+  lineRequests.add(request);
+  pump();
+  return () => {
+    lineRequests.delete(request);
+    pump();
+  };
 }
 
 export function retryEngine() {

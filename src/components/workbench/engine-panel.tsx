@@ -18,10 +18,9 @@ import {
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { moveNumberLabel, positionKey, uciLineToSan } from "@/lib/chess/position";
+import { moveNumberLabel, uciLineToSan } from "@/lib/chess/position";
 import type { EvalLine } from "@/lib/engine/evaluation";
-import { TERMINAL_DEPTH } from "@/lib/engine/evaluation";
-import { describeScore, formatScore, type Score } from "@/lib/engine/score";
+import { describeScore, formatScore } from "@/lib/engine/score";
 import {
   DEPTH_RANGE,
   MULTIPV_RANGE,
@@ -35,30 +34,14 @@ import {
 } from "@/lib/engine/variants";
 import { cn } from "@/lib/utils";
 import { useWorkbench } from "./context";
+import { ScoreBadge } from "./score-badge";
+import { useCurrentLines } from "./use-current-lines";
 
 const POWER_LABELS: Record<EnginePower, string> = {
   light: "Nhẹ: 1 luồng, 16 MB",
   balanced: "Cân bằng: 2 luồng, 64 MB",
   strong: "Mạnh: tối đa 6 luồng, 256 MB",
 };
-
-function ScoreBadge({ score, large }: { score: Score; large?: boolean }) {
-  const whiteAhead =
-    score.type === "cp" ? score.value >= 0 : formatScore(score)[0] !== "−";
-  return (
-    <span
-      className={cn(
-        "tabular inline-flex shrink-0 items-center justify-center rounded-[4px] font-mono font-semibold",
-        large ? "h-8 min-w-16 px-2 text-base" : "h-5 min-w-12 px-1 text-xs",
-        whiteAhead
-          ? "bg-[#f1f0ea] text-[#23261f]"
-          : "bg-[#3a3d38] text-[#f1f0ea] ring-1 ring-border",
-      )}
-    >
-      {formatScore(score)}
-    </span>
-  );
-}
 
 function VariationRow({ line, fen }: { line: EvalLine; fen: string }) {
   const playUciLine = useWorkbench((state) => state.playUciLine);
@@ -191,31 +174,16 @@ function EngineSettings() {
 }
 
 export function EnginePanel() {
-  const fen = useWorkbench((state) => state.tree.nodes[state.current].fen);
-  const key = positionKey(fen);
   const enabled = useEngineStore((state) => state.enabled);
   const status = useEngineStore((state) => state.status);
   const error = useEngineStore((state) => state.error);
   const multipv = useEngineStore((state) => state.multipv);
   const target = useEngineStore((state) => state.depth);
   const surveying = useEngineStore((state) => state.surveying);
-  const stored = useEngineStore((state) => state.evaluations[key]);
-  const live = useEngineStore((state) =>
-    state.live?.key === key ? state.live : null,
-  );
   const configure = useEngineStore((state) => state.configure);
 
-  const showLive =
-    live !== null &&
-    (!stored ||
-      live.depth >= stored.depth ||
-      (live.lines.length > stored.lines.length && live.depth >= 10));
-  const lines = (showLive ? live.lines : (stored?.lines ?? [])).slice(
-    0,
-    multipv,
-  );
-  const depth = showLive ? live.depth : (stored?.depth ?? 0);
-  const terminal = stored?.depth === TERMINAL_DEPTH;
+  const { fen, lines, depth, live, cached, terminal } =
+    useCurrentLines(multipv);
   const score = lines[0]?.score;
 
   let caption = "Đang tắt";
@@ -225,10 +193,10 @@ export function EnginePanel() {
     else if (!score) caption = "Đang khởi động…";
     else {
       const parts = [`Độ sâu ${depth}/${target}`];
-      if (showLive && live.nps > 0) {
+      if (live && live.nps > 0) {
         parts.push(`${(live.nps / 1_000_000).toFixed(1)} triệu nút/giây`);
       }
-      if (stored?.source === "cache" && !showLive) parts.push("từ bộ nhớ đệm");
+      if (cached) parts.push("từ bộ nhớ đệm");
       if (surveying) parts.push("đang chấm các nước còn lại");
       caption = parts.join(" · ");
     }
