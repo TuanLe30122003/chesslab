@@ -63,7 +63,12 @@ async function OpeningArticle({
   return (
     <article className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
       <div className="grid gap-8 py-6 md:grid-cols-[minmax(0,20rem)_1fr] lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-10">
-        <LineViewer key={page.slug} sans={page.mainLine} side={side} />
+        <LineViewer
+          key={page.slug}
+          slug={page.slug}
+          sans={page.mainLine}
+          side={side}
+        />
         <header className="lg:pt-2">
           <p className="font-mono text-sm text-book">{page.ecoRange}</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight text-balance">

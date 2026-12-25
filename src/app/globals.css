@@ -223,3 +223,7 @@ html:has(.stage-frame) {
     animation-duration: 0.01ms !important;
   }
 }
+
+[data-square] [data-piece][style*="transition"] {
+  pointer-events: none;
+}

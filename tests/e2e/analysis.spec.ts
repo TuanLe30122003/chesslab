@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { AFTER_E4, clickMove, drag, expectPlacement, shown, START } from "./helpers";
+import {
+  AFTER_E4,
+  clickMove,
+  drag,
+  expectPlacement,
+  shown,
+  squareCenter,
+  START,
+} from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("./analysis");
@@ -171,4 +179,53 @@ test("the top moves tab can switch the engine back on", async ({ page }) => {
   await page.getByRole("tab", { name: "Top 5" }).click();
   await page.getByRole("button", { name: "Bật Stockfish" }).click();
   await expect(shown(page, "top-moves")).toBeVisible();
+});
+
+test("a square answers to taps while a piece is still sliding onto it", async ({
+  page,
+}) => {
+  for (const [from, to] of [
+    ["e2", "e4"],
+    ["d7", "d5"],
+    ["e4", "e5"],
+    ["d5", "d4"],
+  ]) {
+    await clickMove(page, from, to);
+    await page.waitForTimeout(250);
+  }
+  const target = await squareCenter(page, "c3");
+  const watching = page.evaluate(
+    ({ x, y }) =>
+      new Promise<{ sliding: number; squares: string[] }>((resolve) => {
+        const squares = new Set<string>();
+        const start = performance.now();
+        let sliding = 0;
+        const look = () => {
+          const piece = [
+            ...document.querySelectorAll('[data-piece][style*="transition"]'),
+          ].find((element) => {
+            const box = element.getBoundingClientRect();
+            return (
+              x > box.left && x < box.right && y > box.top && y < box.bottom
+            );
+          });
+          if (piece) {
+            sliding++;
+            squares.add(
+              document
+                .elementFromPoint(x, y)
+                ?.closest<HTMLElement>("[data-square]")?.dataset.square ?? "",
+            );
+          }
+          if (performance.now() - start < 1500) requestAnimationFrame(look);
+          else resolve({ sliding, squares: [...squares] });
+        };
+        look();
+      }),
+    target,
+  );
+  await clickMove(page, "c2", "c3");
+  const { sliding, squares } = await watching;
+  expect(sliding).toBeGreaterThan(0);
+  expect(squares).toEqual(["c3"]);
 });

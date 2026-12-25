@@ -13,7 +13,15 @@ import { createWorkbenchStore } from "@/lib/analysis/workbench-store";
 import { lineFromSans } from "@/lib/chess/notation";
 import type { Side } from "@/lib/chess/position";
 
-export function LineViewer({ sans, side }: { sans: string; side: Side }) {
+export function LineViewer({
+  sans,
+  side,
+  slug,
+}: {
+  sans: string;
+  side: Side;
+  slug: string;
+}) {
   const [store] = useState(() => {
     const { tree, id } = addLine(createTree(), "0", lineFromSans(sans));
     return createWorkbenchStore({ tree, current: id, orientation: side });
@@ -32,7 +40,7 @@ export function LineViewer({ sans, side }: { sans: string; side: Side }) {
           </Link>
         </Button>
         <Button asChild size="sm" variant="secondary">
-          <Link href={`/openings?${query}`} prefetch={false}>
+          <Link href={`/openings?${query}&from=${slug}`} prefetch={false}>
             <Waypoints aria-hidden /> Xem trong cây
           </Link>
         </Button>

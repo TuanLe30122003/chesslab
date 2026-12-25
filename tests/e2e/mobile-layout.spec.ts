@@ -354,3 +354,55 @@ test("a second tap on the navigation counts while the page still fades", async (
     await expect(page).toHaveURL(/analysis/);
   }
 });
+
+for (const [width, height] of [
+  [375, 667],
+  [402, 812],
+  [428, 879],
+  [768, 1024],
+]) {
+  test(`no page is wider than a ${width}px touch screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const path of ["", "openings", "openings/caro-kann", "analysis", "study", "repertoire"]) {
+      await page.goto(`./${path}`);
+      await expect(page.getByRole("main")).toBeVisible();
+      if (path.startsWith("openings") || path === "analysis") {
+        await expect(board(page)).toBeVisible();
+        const box = (await board(page).boundingBox())!;
+        expect(box.x + box.width, path).toBeLessThanOrEqual(width);
+        const last = (await page
+          .getByRole("button", { name: /Làm lại/ })
+          .boundingBox())!;
+        expect(last.x + last.width, path).toBeLessThanOrEqual(width);
+      }
+      const extra = await page.evaluate(() =>
+        Math.max(
+          document.documentElement.scrollWidth - window.innerWidth,
+          document.querySelector("main")!.scrollWidth -
+            document.querySelector("main")!.clientWidth,
+        ),
+      );
+      expect(extra, path).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
+test("the tree leads back to the article it was opened from", async ({
+  page,
+}) => {
+  const back = page.getByRole("link", { name: "Về bài khai cuộc" });
+  await page.goto("./openings");
+  await expect(board(page)).toBeVisible();
+  await expect(back).toBeHidden();
+
+  await page.goto("./openings/caro-kann");
+  await page.getByRole("link", { name: "Xem trong cây" }).tap();
+  await expect(shown(page, "opening-title")).toContainText("Caro-Kann");
+  await expect(back).toBeInViewport();
+  await page.getByRole("button", { name: /Lùi một nước/ }).tap();
+  await back.tap();
+  await expect(page).toHaveURL(/openings\/caro-kann/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Caro-Kann",
+  );
+});

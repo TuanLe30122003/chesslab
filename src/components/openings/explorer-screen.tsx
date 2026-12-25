@@ -1,6 +1,6 @@
 "use client";
 
-import { Microscope } from "lucide-react";
+import { ChevronLeft, Microscope } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -76,10 +76,26 @@ function AnalyseLink() {
   );
 }
 
+function BackToArticle({ slug }: { slug: string }) {
+  return (
+    <Button asChild variant="ghost" size="icon" className="-ml-2">
+      <Link href={`/openings/${slug}`} aria-label="Về bài khai cuộc">
+        <ChevronLeft />
+      </Link>
+    </Button>
+  );
+}
+
 const PANEL = "thin-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain";
 const HANDHELD_TAB = "flex-none px-2.5 text-[13px]";
 
-function HandheldExplorer({ initialQuery }: { initialQuery: string }) {
+function HandheldExplorer({
+  initialQuery,
+  article,
+}: {
+  initialQuery: string;
+  article: string | null;
+}) {
   const finder = useOpeningSearch(initialQuery);
   const field = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -99,6 +115,7 @@ function HandheldExplorer({ initialQuery }: { initialQuery: string }) {
   return (
     <div className={HANDHELD_FRAME}>
       <div className={cn(HANDHELD_HEADER, "pr-3")}>
+        {article && !searching && <BackToArticle slug={article} />}
         <SearchInput
           finder={finder}
           field={field}
@@ -176,11 +193,17 @@ export function ExplorerScreen() {
   const moves = params.get("moves");
   const side = params.get("side");
   const query = params.get("q");
+  const from = params.get("from");
   const [initial, setInitial] = useState({ query: query ?? "", version: 0 });
 
   if (query !== null && query !== initial.query) {
     setInitial({ query, version: initial.version + 1 });
   }
+
+  const linked = moves !== null || query !== null;
+  const source = from && /^[a-z0-9-]+$/.test(from) ? from : null;
+  const [article, setArticle] = useState(source);
+  if (linked && article !== source) setArticle(source);
 
   useEffect(() => {
     if (moves === null && query === null) return;
@@ -201,7 +224,11 @@ export function ExplorerScreen() {
   if (!wide) {
     return (
       <WorkbenchProvider store={explorerStore} engine={false}>
-        <HandheldExplorer key={initial.version} initialQuery={initial.query} />
+        <HandheldExplorer
+          key={initial.version}
+          initialQuery={initial.query}
+          article={article}
+        />
       </WorkbenchProvider>
     );
   }
@@ -214,6 +241,7 @@ export function ExplorerScreen() {
         </aside>
         <section className="flex min-h-0 min-w-0 flex-col gap-2 p-3">
           <div className="flex min-h-9 flex-wrap items-center gap-2">
+            {article && <BackToArticle slug={article} />}
             <OpeningTitle fallback="Tra cứu khai cuộc" />
             <SaveEntryDialog />
             <AnalyseLink />

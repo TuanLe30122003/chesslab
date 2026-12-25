@@ -170,7 +170,7 @@ export function Controls({ roomy = false }: { roomy?: boolean }) {
         "flex items-center justify-between",
         roomy
           ? "[&_button]:h-11 [&_button]:w-auto [&_button]:min-w-0 [&_button]:flex-1 [&>div]:contents"
-          : "gap-2",
+          : "gap-2 pointer-coarse:gap-0 pointer-coarse:[&_button]:w-auto pointer-coarse:[&_button]:min-w-0 pointer-coarse:[&_button]:flex-1 pointer-coarse:[&>div]:contents",
       )}
     >
       <div className="flex">
