@@ -56,6 +56,16 @@ Thử bản tĩnh trên máy: `npm run build:pages` rồi `npm run preview:pages
 | Nghiên cứu | Cây nhiều nhánh, ghi chú, mũi tên, tự lưu |
 | Repertoire | Khai cuộc của bạn theo màu quân, tiến độ học, nước cần nhớ |
 
+## Ghim ván cờ trên điện thoại
+
+Nút "Ghim ván cờ" ở Phân tích và Nghiên cứu (chỉ hiện trên máy cảm ứng) đưa ván cờ lên thẻ đang phát của hệ thống. Trên iPhone, thẻ nằm ở Trung tâm thông báo, Trung tâm điều khiển, màn hình khóa và Dynamic Island.
+
+- Thẻ có ảnh bàn cờ, nước vừa đi, điểm engine và các nước gần nhất. Thanh thời gian là số nước: 0:04 nghĩa là đang ở nước thứ 4.
+- Nút lùi và tiến của thẻ đi lùi, đi tiến một nước.
+- Thẻ tồn tại nhờ một đoạn âm thanh im lặng, nên nhạc từ app khác sẽ dừng. Live Activity thật chỉ có trong app native.
+
+Mã nằm ở `src/lib/live-card` và [live-card-button.tsx](src/components/workbench/live-card-button.tsx).
+
 ## Phím tắt trên bàn cờ
 
 | Phím | Tác dụng |

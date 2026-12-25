@@ -15,6 +15,7 @@ import { BookPanel } from "./book-panel";
 import { WorkbenchProvider } from "./context";
 import { EnginePanel } from "./engine-panel";
 import { EvalGraph } from "./eval-graph";
+import { LiveCardButton } from "./live-card-button";
 import { MovePanel } from "./move-panel";
 import { StrategyPanel } from "./strategy-panel";
 import { TopMovesPanel } from "./top-moves-panel";
@@ -85,6 +86,7 @@ export function Workbench({
       <div className="flex flex-col lg:h-full">
         <header className="flex min-h-13 shrink-0 flex-wrap items-center gap-2 border-b px-3 py-2">
           {header}
+          <LiveCardButton />
         </header>
         {wide ? (
           <ResizablePanelGroup
