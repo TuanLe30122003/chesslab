@@ -140,6 +140,8 @@ function SearchColumn({ initialQuery }: { initialQuery: string }) {
             placeholder="e4 e5 Nf3, Sicilia, B90, FEN, PGN"
             aria-label="Tìm khai cuộc theo tên, mã ECO, nước đi, FEN hoặc PGN"
             autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
             spellCheck={false}
             className="h-10 px-8.5"
           />

@@ -44,6 +44,8 @@ export function QuickSearch() {
             placeholder="Gõ nước đi: e4 c5 Nf3"
             aria-label="Tìm khai cuộc theo nước đi, tên hoặc mã ECO"
             autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
             spellCheck={false}
             className="h-11 text-base"
           />

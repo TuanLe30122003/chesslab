@@ -62,10 +62,38 @@ Nút "Ghim ván cờ" ở Phân tích và Nghiên cứu (chỉ hiện trên máy
 
 - Thẻ có ảnh bàn cờ, nước vừa đi, điểm engine và các nước gần nhất. Thanh thời gian là số nước: 0:04 nghĩa là đang ở nước thứ 4.
 - Nút lùi và tiến của thẻ đi lùi, đi tiến một nước.
-- Thẻ tồn tại nhờ một đoạn âm thanh im lặng, nên nhạc từ app khác sẽ dừng. Live Activity thật chỉ có trong app native.
+- Thẻ tồn tại nhờ một đoạn âm thanh im lặng, nên nhạc từ app khác sẽ dừng. Trong [app iOS](#app-ios), nút này dùng Live Activity và không đụng tới nhạc.
 - Âm thanh nằm trong một iframe ẩn. Dừng phát hay xóa nội dung thì iOS vẫn giữ một thẻ trống, chỉ khi gỡ iframe thẻ mới biến mất.
 
 Mã nằm ở `src/lib/live-card` và [live-card-button.tsx](src/components/workbench/live-card-button.tsx).
+
+## App iOS
+
+[ios/ChessLab.xcodeproj](ios/ChessLab.xcodeproj) là app iPhone (iOS 17 trở lên) mang sẵn bản tĩnh của trang web, nên chạy được khi không có mạng. "Ghim ván cờ" trong app tạo một Live Activity: bàn cờ, thanh đánh giá, nước vừa đi, khai cuộc và nút lùi, tiến trên màn hình khóa, Trung tâm thông báo và Dynamic Island. Bấm nút trên thẻ thì bàn cờ trong app đi theo, kể cả khi app đã tắt.
+
+### Cài lên iPhone
+
+1. Chạy `npm run build:pages`. App lấy nội dung từ `out/`.
+2. Mở `ios/ChessLab.xcodeproj` bằng Xcode. Vào Xcode → Settings → Accounts và đăng nhập Apple ID nếu chưa có.
+3. Chọn project ChessLab, mở Signing & Capabilities, chọn Team cho cả hai target ChessLab và ChessLabCard.
+4. Nếu Xcode báo bundle ID đã có người dùng, đổi `io.github.tuanle30122003.chesslab` thành tên khác. ID của ChessLabCard phải là ID của app cộng thêm `.card`.
+5. Cắm iPhone, chọn nó ở thanh trên cùng rồi bấm Run. Lần đầu, iPhone yêu cầu bật Chế độ nhà phát triển (Cài đặt → Quyền riêng tư & Bảo mật) và tin cậy chứng chỉ (Cài đặt → Cài đặt chung → Quản lý VPN & Thiết bị).
+6. Ghim ván đầu tiên, kéo Trung tâm thông báo xuống và bấm Cho phép.
+
+Apple ID miễn phí ký được app trong 7 ngày, hết hạn thì bấm Run lại. TestFlight cần tài khoản Apple Developer trả phí.
+
+### Khác với bản web
+
+- Engine chạy một luồng bằng Stockfish Lite, vì trang mở trong app không có `SharedArrayBuffer`. Hai bản đa luồng không được đóng gói.
+- Nghiên cứu và Repertoire nằm trong app, không chung với Safari hay bản cài từ Safari.
+- iOS tự kết thúc Live Activity sau khoảng 8 giờ.
+- Trang web đổi thì chạy lại `npm run build:pages` và cài lại app.
+
+### Cấu trúc
+
+- `ios/App`: vỏ app. [SiteHandler.swift](ios/App/SiteHandler.swift) phục vụ file trong app qua `chesslab://`, [CardBridge.swift](ios/App/CardBridge.swift) nhận tin từ trang web.
+- `ios/Card`: giao diện Live Activity. `ios/Shared`: ván đang ghim và phần điều khiển thẻ.
+- [native-app.ts](src/lib/native-app.ts), [native-card-button.tsx](src/components/workbench/native-card-button.tsx): phía trang web.
 
 ## Phím tắt trên bàn cờ
 
@@ -91,6 +119,7 @@ Mã nằm ở `src/lib/live-card` và [live-card-button.tsx](src/components/work
 | `npm run build:pages`, `npm run preview:pages` | Build và xem bản tĩnh cho GitHub Pages |
 | `npm run deploy:pages` | Build bản tĩnh và cập nhật trang trên GitHub Pages |
 | `npm run test:e2e:pages` | Test bản tĩnh trên Chrome, cần `npm run build:pages` trước; đặt `SITE_URL` để test trang trên mạng |
+| `npm run test:ios` | Test app iOS trên Simulator iPhone 17 Pro, cần `npm run build:pages` trước |
 | `npm run typecheck`, `npm run lint` | Kiểm tra mã |
 | `npm run db:up`, `db:down`, `db:status` | Bật, tắt, xem trạng thái PostgreSQL |
 | `npm run db:migrate` | Tạo migration sau khi sửa schema |

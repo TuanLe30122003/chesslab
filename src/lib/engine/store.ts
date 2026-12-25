@@ -38,7 +38,7 @@ interface EngineSettings {
   preference: VariantPreference;
 }
 
-interface EngineState extends EngineSettings {
+export interface EngineState extends EngineSettings {
   status: EngineStatus;
   error: string | null;
   variant: EngineVariant;

@@ -73,6 +73,9 @@ export function ImportDialog() {
             setText(event.target.value);
             setError(null);
           }}
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           aria-label="FEN, PGN hoặc nước đi"
           aria-invalid={error !== null}
           className="max-h-72 min-h-40 font-mono text-xs"

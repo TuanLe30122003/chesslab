@@ -46,3 +46,7 @@ next-env.d.ts
 /src/generated/
 /test-results/
 /playwright-report/
+
+# xcode
+xcuserdata/
+/ios/build/

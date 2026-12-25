@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { isNativeApp } from "../native-app";
 import { asset } from "../site";
 
 const WANTED_KEY = "chesslab-offline";
@@ -131,7 +132,9 @@ export async function prepareOffline() {
 export function watchInstall(): () => void {
   useOffline.setState({
     platform: detectPlatform(),
-    standalone: window.matchMedia("(display-mode: standalone)").matches,
+    standalone:
+      isNativeApp() ||
+      window.matchMedia("(display-mode: standalone)").matches,
   });
   const offer = (event: Event) => {
     event.preventDefault();
