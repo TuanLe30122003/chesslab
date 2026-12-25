@@ -3,10 +3,16 @@ import { clickMove, shown } from "./helpers";
 
 test("the static site unlocks the threaded engines", async ({ page }) => {
   await page.goto("./analysis/");
-  await expect
-    .poll(() => page.evaluate(() => crossOriginIsolated).catch(() => false))
-    .toBe(true);
+  await clickMove(page, "e2", "e4");
   await expect(page.getByText(/Độ sâu \d+\/\d+/)).toBeVisible();
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await page.getByRole("button", { name: "Cài đặt engine" }).click();
+  await expect(page.getByText(/Đang dùng: .*1 luồng/)).toBeVisible();
+  await page
+    .getByRole("button", { name: "Tải lại trang để bật đa luồng" })
+    .click();
+  await page.waitForFunction(() => crossOriginIsolated);
+  await expect(shown(page, "move-tree")).toContainText("e4");
   await page.getByRole("button", { name: "Cài đặt engine" }).click();
   await expect(page.getByText(/Đang dùng: .*đa luồng \(2 luồng\)/)).toBeVisible();
   await expect(
@@ -56,25 +62,17 @@ test("saved work shows up on the other pages", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("a shared link keeps its moves on the first visit", async ({ page }) => {
+test("the first visit never reloads by itself", async ({ page }) => {
+  await page.goto("./study/");
+  const field = page.getByRole("textbox", { name: "Tên nghiên cứu mới" });
+  await field.fill("Najdorf");
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await page.waitForTimeout(2000);
+  await expect(field).toHaveValue("Najdorf");
+
   await page.goto("./analysis?moves=e4+c5+Nf3&side=black");
-  await expect
-    .poll(() => page.evaluate(() => crossOriginIsolated).catch(() => false))
-    .toBe(true);
   await expect(shown(page, "move-tree")).toContainText("Nf3");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Sicilian",
   );
-});
-
-test("the first visit never discards typed text", async ({ page }) => {
-  await page.route("**/isolation-worker.js", async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    await route.continue();
-  });
-  await page.goto("./study/");
-  const field = page.getByRole("textbox", { name: "Tên nghiên cứu mới" });
-  await field.fill("Najdorf");
-  await page.waitForTimeout(3000);
-  await expect(field).toHaveValue("Najdorf");
 });

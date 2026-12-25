@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import { AppShell } from "@/components/app-shell";
 import { PieceSprite } from "@/components/board/piece-sprite";
+import { IsolationWorker } from "@/components/isolation-worker";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { asset, STATIC_SITE } from "@/lib/site";
+import { STATIC_SITE } from "@/lib/site";
 import "./globals.css";
 
 const ui = Be_Vietnam_Pro({
@@ -31,12 +32,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${ui.variable} ${code.variable} antialiased`}
       suppressHydrationWarning
     >
-      {STATIC_SITE && (
-        <head>
-          <script src={asset("/isolation.js")} async />
-        </head>
-      )}
       <body>
+        {STATIC_SITE && <IsolationWorker />}
         <PieceSprite />
         <ThemeProvider>
           <TooltipProvider delayDuration={300}>

@@ -31,7 +31,7 @@ Cập nhật trang: `npm run deploy:pages`. Lệnh này build bản tĩnh trên 
 | --- | --- | --- |
 | Nghiên cứu, Repertoire | PostgreSQL | `localStorage` của trình duyệt, không đồng bộ giữa các máy |
 | Bộ nhớ đệm phân tích | PostgreSQL | Chỉ trong lúc mở trang |
-| Stockfish đa luồng | Header của máy chủ | Service worker thêm header; nếu bị chặn thì dùng bản 1 luồng |
+| Stockfish đa luồng | Header của máy chủ | Lần đầu dùng 1 luồng; service worker thêm header nên từ lần tải sau có đa luồng |
 
 Thử bản tĩnh trên máy: `npm run build:pages` rồi `npm run preview:pages`, mở http://localhost:3200/chesslab/. Biến `BASE_PATH` đổi đường dẫn gốc.
 

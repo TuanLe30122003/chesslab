@@ -32,7 +32,7 @@ import {
   type EnginePower,
   type VariantPreference,
 } from "@/lib/engine/variants";
-import { asset } from "@/lib/site";
+import { asset, STATIC_SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { useWorkbench } from "./context";
 import { ScoreBadge } from "./score-badge";
@@ -173,6 +173,17 @@ function EngineSettings() {
             Đang dùng: {VARIANTS[variant].label}
             {threads > 1 ? ` (${threads} luồng)` : ""}
           </p>
+          {STATIC_SITE &&
+            !globalThis.crossOriginIsolated &&
+            globalThis.navigator?.serviceWorker?.controller && (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => window.location.reload()}
+              >
+                Tải lại trang để bật đa luồng
+              </Button>
+            )}
           <p className="text-xs text-muted-foreground">
             Stockfish là phần mềm tự do,{" "}
             <a

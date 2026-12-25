@@ -18,8 +18,9 @@ const run = (command, args) => {
 await rm(join(root, "out"), { recursive: true, force: true });
 run(process.execPath, ["scripts/copy-engine.mjs"]);
 run(process.execPath, ["node_modules/next/dist/bin/next", "build"]);
-for (const file of ["isolation.js", "isolation-worker.js"]) {
-  await cp(join(root, "scripts", "pages", file), join(root, "out", file));
-}
+await cp(
+  join(root, "scripts", "pages", "isolation-worker.js"),
+  join(root, "out", "isolation-worker.js"),
+);
 await writeFile(join(root, "out", ".nojekyll"), "");
 console.log(`out/ built for base path "${basePath || "/"}"`);
