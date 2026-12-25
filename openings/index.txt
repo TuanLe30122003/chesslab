@@ -1,0 +1,49 @@
+1:"$Sreact.fragment"
+2:"/chesslab/_next/static/chunks/2zktsfg5d1lvg.js"
+3:"/chesslab/_next/static/chunks/2tzbpeatq57nj.js"
+4:"/chesslab/_next/static/chunks/3706_-8bovw1t.js"
+5:"/chesslab/_next/static/chunks/0y_jnb6j-4pd1.js"
+6:I[38939,["$2","$3","$4","$5"],"OfflineWorker"]
+7:I[1532,["$2","$3","$4","$5"],"PieceSprite"]
+8:I[27423,["$2","$3","$4","$5"],"ThemeProvider"]
+9:I[46798,["$2","$3","$4","$5"],"TooltipProvider"]
+a:I[63141,["$2","$3","$4","$5"],"AppShell"]
+b:I[39756,["$2","$3","$4","$5"],"default"]
+c:I[37457,["$2","$3","$4","$5"],"default"]
+d:I[49246,["$2","$3","$4","$5"],"PictureInbox"]
+e:I[13354,["$2","$3","$4","$5"],"Toaster"]
+12:"$Sreact.suspense"
+13:"/chesslab/_next/static/chunks/3lzzfda9kw6vl.js"
+14:"/chesslab/_next/static/chunks/1p458-39wlfmr.js"
+15:"/chesslab/_next/static/chunks/3-rf43myg04bn.js"
+16:"/chesslab/_next/static/chunks/0k0lr5ctw30pq.js"
+17:"/chesslab/_next/static/chunks/0n6nlwoletwo7.js"
+18:"/chesslab/_next/static/chunks/1uvox0kjim2zv.js"
+19:I[95154,["$2","$3","$4","$5","$13","$14","$15","$16","$17","$18"],"ExplorerScreen"]
+1a:I[97367,["$2","$3","$4","$5"],"OutletBoundary"]
+1c:"ViewportBoundary"
+1d:I[97367,["$2","$3","$4","$5"],"$1c"]
+1f:"MetadataBoundary"
+20:I[97367,["$2","$3","$4","$5"],"$1f"]
+22:I[68027,["$2","$3","$4","$5"],"default",1]
+:HL["/chesslab/_next/static/chunks/35k-iakz5j5-0.css","style"]
+:HL["/chesslab/_next/static/chunks/1jnupt59r98a_.css","style"]
+:HL["/chesslab/_next/static/media/25d341d5876d8ede-s.p.2wu4yy186g04j.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/chesslab/_next/static/media/53897e768d329f66-s.p.3t6q91iet4nsy.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/chesslab/_next/static/media/6ac706d910f2bd04-s.p.25pbmqxk8u2s7.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/chesslab/_next/static/media/6bf0d8dd0c866b9f-s.p.10uaeld2xxvpt.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/chesslab/_next/static/media/77d9a04c69f7b11b-s.p.1uklb5el4zgvl.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/chesslab/_next/static/media/7f1976624c2b6255-s.p.1hvvd1t-trplq.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/chesslab/_next/static/media/83940f62350fcaa7-s.p.13y-iz2lazqtb.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/chesslab/_next/static/media/b4fb5dfe9580f890-s.p.1zvg0ggiaivzo.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/chesslab/_next/static/media/dd018b41519c2d93-s.p.2g-0we2o5_ngd.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/chesslab/_next/static/media/f9cd5a77d065db98-s.p.1fby2rem9ngyr.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+10:X
+11:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$12",null,{"fallback":["$","div",null,{"data-slot":"skeleton","className":"animate-pulse rounded-md bg-muted m-3 h-[80dvh]"}],"children":["$","$L19",null,{}]}],[["$","script","script-0",{"src":"/chesslab/_next/static/chunks/3lzzfda9kw6vl.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/chesslab/_next/static/chunks/1p458-39wlfmr.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/chesslab/_next/static/chunks/3-rf43myg04bn.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/chesslab/_next/static/chunks/0k0lr5ctw30pq.js","async":true,"nonce":"$undefined"}],["$","script","script-4",{"src":"/chesslab/_next/static/chunks/0n6nlwoletwo7.js","async":true,"nonce":"$undefined"}],["$","script","script-5",{"src":"/chesslab/_next/static/chunks/1uvox0kjim2zv.js","async":true,"nonce":"$undefined"}]],["$","$L1a",null,{"children":["$","$12",null,{"name":"Next.MetadataOutlet","children":"$@1b"}]}]]}],"p":false,"v":null}}]]
+f:[["children",{"s":"openings","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$Lb",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Lc",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$10"},"c":"$Q11"}]]
+0:{"P":null,"c":["","openings",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/chesslab/_next/static/chunks/35k-iakz5j5-0.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/chesslab/_next/static/chunks/1jnupt59r98a_.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/chesslab/_next/static/chunks/2zktsfg5d1lvg.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/chesslab/_next/static/chunks/2tzbpeatq57nj.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/chesslab/_next/static/chunks/3706_-8bovw1t.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/chesslab/_next/static/chunks/0y_jnb6j-4pd1.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"vi","className":"_7nfjra_variable Q641lq_variable antialiased","suppressHydrationWarning":true,"children":["$","body",null,{"children":[["$","$L6",null,{}],["$","$L7",null,{}],["$","$L8",null,{"children":["$","$L9",null,{"delayDuration":300,"children":[["$","$La",null,{"children":["$","$Lb",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Lc",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}],["$","$Ld",null,{}],["$","$Le",null,{"position":"bottom-right","mobileOffset":{"bottom":"calc(var(--nav-height) + 0.5rem)"}}]]}]}]]}]}]]}],"p":false,"v":null},"c":"$Qf"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1d",null,{"children":"$L1e"}],["$","$L20",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$12",null,{"name":"Next.Metadata","children":"$L21"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$22",[["$","link","0",{"rel":"stylesheet","href":"/chesslab/_next/static/chunks/35k-iakz5j5-0.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/chesslab/_next/static/chunks/1jnupt59r98a_.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"lwanP_dSm3iRwwsc11kik"}
+10:C
+1e:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#121310"}]]
+23:I[27201,["$2","$3","$4","$5"],"IconMark"]
+1b:null
+21:[["$","title","0",{"children":"Khai cuộc | ChessLab"}],["$","meta","1",{"name":"description","content":"Nghiên cứu khai cuộc và phân tích thế cờ với Stockfish"}],["$","link","2",{"rel":"manifest","href":"/chesslab/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"ChessLab"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black"}],["$","link","6",{"rel":"icon","href":"/chesslab/icon.png?icon.1v94j8wssxnm9.png","sizes":"96x96","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/chesslab/apple-icon.png?apple-icon.0pi9gmv7fj15i.png","sizes":"180x180","type":"image/png"}],["$","$L23","8",{}]]
