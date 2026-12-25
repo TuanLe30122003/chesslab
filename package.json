@@ -10,6 +10,7 @@
     "start": "next start -H localhost",
     "build:pages": "node scripts/build-pages.mjs",
     "preview:pages": "node scripts/preview-pages.mjs",
+    "deploy:pages": "npm run build:pages && node scripts/deploy-pages.mjs",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
