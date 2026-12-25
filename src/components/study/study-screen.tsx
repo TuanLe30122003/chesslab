@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ExportMenu } from "@/components/workbench/export-menu";
 import { ImportDialog } from "@/components/workbench/import-dialog";
 import { Workbench } from "@/components/workbench/workbench";
+import { WorkbenchActions } from "@/components/workbench/workbench-actions";
 import {
   studySession,
   type SaveStatus,
@@ -68,7 +69,12 @@ export function StudyScreen({ record }: { record: StudyRecord }) {
       extraTabs={TABS}
       header={
         <>
-          <Button asChild variant="ghost" size="icon-sm">
+          <Button
+            asChild
+            variant="ghost"
+            size="icon-sm"
+            className="pointer-coarse:-ml-2 pointer-coarse:size-11"
+          >
             <Link href="/study" aria-label="Về danh sách nghiên cứu">
               <ChevronLeft />
             </Link>
@@ -80,10 +86,14 @@ export function StudyScreen({ record }: { record: StudyRecord }) {
           <span className="flex-1">
             <SaveIndicator session={session} />
           </span>
+        </>
+      }
+      actions={
+        <WorkbenchActions title={record.title} study>
           <SaveEntryDialog />
           <ImportDialog />
           <ExportMenu title={record.title} />
-        </>
+        </WorkbenchActions>
       }
     />
   );

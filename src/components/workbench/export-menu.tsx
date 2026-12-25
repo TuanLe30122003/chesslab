@@ -13,7 +13,7 @@ import { writePgn } from "@/lib/analysis/pgn";
 import { slugify } from "@/lib/openings/slug";
 import { useWorkbenchStore } from "./context";
 
-export function ExportMenu({ title }: { title?: string }) {
+export function useExportActions(title?: string) {
   const store = useWorkbenchStore();
 
   const pgn = () =>
@@ -39,6 +39,21 @@ export function ExportMenu({ title }: { title?: string }) {
     URL.revokeObjectURL(url);
   };
 
+  return [
+    {
+      label: "Sao chép FEN",
+      run: () => {
+        const { tree, current } = store.getState();
+        void copy(tree.nodes[current].fen, "FEN");
+      },
+    },
+    { label: "Sao chép PGN", run: () => void copy(pgn(), "PGN") },
+    { label: "Tải file PGN", run: download },
+  ];
+}
+
+export function ExportMenu({ title }: { title?: string }) {
+  const actions = useExportActions(title);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -47,18 +62,11 @@ export function ExportMenu({ title }: { title?: string }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem
-          onSelect={() => {
-            const { tree, current } = store.getState();
-            void copy(tree.nodes[current].fen, "FEN");
-          }}
-        >
-          Sao chép FEN
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => void copy(pgn(), "PGN")}>
-          Sao chép PGN
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={download}>Tải file PGN</DropdownMenuItem>
+        {actions.map(({ label, run }) => (
+          <DropdownMenuItem key={label} onSelect={run}>
+            {label}
+          </DropdownMenuItem>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );

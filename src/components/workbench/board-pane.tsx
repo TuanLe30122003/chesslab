@@ -46,12 +46,12 @@ export function ToolButton({
   );
 }
 
-function BoardEvalBar() {
+function BoardEvalBar({ slim }: { slim: boolean }) {
   const score = useCurrentScore();
   const enabled = useEngineStore((state) => state.enabled);
   const orientation = useWorkbench((state) => state.orientation);
   if (!enabled) return null;
-  return <EvalBar score={score} orientation={orientation} />;
+  return <EvalBar score={score} orientation={orientation} slim={slim} />;
 }
 
 function ConnectedBoard({ engine }: { engine: boolean }) {
@@ -113,7 +113,24 @@ function AutoplayButton() {
   );
 }
 
-function Controls() {
+export function BoardArea({
+  engine,
+  slim = false,
+}: {
+  engine: boolean;
+  slim?: boolean;
+}) {
+  return (
+    <div className={cn("flex", slim ? "gap-1.5" : "gap-2")}>
+      {engine && <BoardEvalBar slim={slim} />}
+      <div className="min-w-0 flex-1">
+        <ConnectedBoard engine={engine} />
+      </div>
+    </div>
+  );
+}
+
+export function Controls({ roomy = false }: { roomy?: boolean }) {
   const step = useWorkbench((state) => state.step);
   const first = useWorkbench((state) => state.first);
   const last = useWorkbench((state) => state.last);
@@ -127,7 +144,14 @@ function Controls() {
   const canRedo = useWorkbench((state) => state.future.length > 0);
 
   return (
-    <div className="flex items-center justify-between gap-2">
+    <div
+      className={cn(
+        "flex items-center justify-between",
+        roomy
+          ? "[&_button]:h-11 [&_button]:w-auto [&_button]:min-w-0 [&_button]:flex-1 [&>div]:contents"
+          : "gap-2",
+      )}
+    >
       <div className="flex">
         <ToolButton label="Lật bàn cờ (F)" onClick={flip}>
           <FlipVertical2 />
@@ -182,12 +206,7 @@ export function BoardPane({
 }) {
   const board = (
     <div className="flex w-full flex-col gap-2">
-      <div className="flex gap-2">
-        {engine && <BoardEvalBar />}
-        <div className="min-w-0 flex-1">
-          <ConnectedBoard engine={engine} />
-        </div>
-      </div>
+      <BoardArea engine={engine} />
       <Controls />
       {footer}
     </div>

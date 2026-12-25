@@ -14,6 +14,7 @@ import { ExportMenu } from "./export-menu";
 import { ImportDialog } from "./import-dialog";
 import { OpeningTitle } from "./opening-title";
 import { Workbench } from "./workbench";
+import { WorkbenchActions } from "./workbench-actions";
 
 export function AnalysisScreen() {
   const params = useSearchParams();
@@ -34,13 +35,15 @@ export function AnalysisScreen() {
     <Workbench
       store={analysisStore}
       header={
-        <>
-          <OpeningTitle fallback="Bàn phân tích" />
+        <OpeningTitle fallback="Bàn phân tích" />
+      }
+      actions={
+        <WorkbenchActions>
           <ImportDialog />
           <ExportMenu />
           <SaveEntryDialog />
           <SaveAsStudy />
-        </>
+        </WorkbenchActions>
       }
     />
   );

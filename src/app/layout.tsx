@@ -44,7 +44,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider>
           <TooltipProvider delayDuration={300}>
             <AppShell>{children}</AppShell>
-            <Toaster position="bottom-right" />
+            <Toaster
+              position="bottom-right"
+              mobileOffset={{ bottom: "calc(var(--nav-height) + 0.5rem)" }}
+            />
           </TooltipProvider>
         </ThemeProvider>
       </body>

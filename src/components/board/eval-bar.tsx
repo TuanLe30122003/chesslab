@@ -10,9 +10,11 @@ import { cn } from "@/lib/utils";
 export function EvalBar({
   score,
   orientation,
+  slim = false,
 }: {
   score: Score | null;
   orientation: Side;
+  slim?: boolean;
 }) {
   const percent = score ? whitePercent(score) : 50;
   const whiteAhead = percent >= 50;
@@ -28,7 +30,10 @@ export function EvalBar({
       aria-valuetext={
         score ? `${formatScore(score)}, ${describeScore(score)}` : "Chưa có"
       }
-      className="relative w-6 shrink-0 self-stretch overflow-hidden rounded-[4px] bg-[#3a3d38] ring-1 ring-border"
+      className={cn(
+        "relative shrink-0 self-stretch overflow-hidden rounded-[4px] bg-[#3a3d38] ring-1 ring-border",
+        slim ? "w-2.5" : "w-6",
+      )}
     >
       <div
         className={cn(
@@ -38,7 +43,7 @@ export function EvalBar({
         style={{ transform: `scaleY(${percent / 100})` }}
       />
       <div className="absolute inset-x-0 top-1/2 h-px bg-primary/70" />
-      {score && (
+      {score && !slim && (
         <span
           className={cn(
             "tabular absolute inset-x-0 text-center font-mono text-[9.5px] leading-none font-semibold",

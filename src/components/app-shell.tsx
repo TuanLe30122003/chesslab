@@ -34,7 +34,7 @@ function NavLinks({ pathname }: { pathname: string | null }) {
         href={href}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "flex flex-1 flex-col items-center gap-1 rounded-md px-0.5 py-1.5 text-[11px] whitespace-nowrap text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring md:flex-none md:px-2 md:py-2.5 xl:flex-row xl:gap-3 xl:px-3 xl:text-sm",
+          "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-0.5 text-[11px] leading-4 whitespace-nowrap text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring md:flex-none md:gap-1 md:px-2 md:py-2.5 xl:flex-row xl:gap-3 xl:px-3 xl:text-sm",
           active && "bg-accent font-medium text-accent-foreground",
         )}
       >
@@ -96,7 +96,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col-reverse md:h-dvh md:flex-row">
       <nav
         aria-label="Điều hướng chính"
-        className="sticky bottom-0 z-40 flex shrink-0 gap-1 border-t bg-sidebar p-1.5 pr-[max(0.375rem,env(safe-area-inset-right))] pb-[max(0.375rem,env(safe-area-inset-bottom))] pl-[max(0.375rem,env(safe-area-inset-left))] md:static md:w-24 md:flex-col md:border-t-0 md:border-r md:p-2 xl:w-52"
+        className="sticky bottom-0 z-40 flex h-(--nav-height) shrink-0 gap-1 border-t bg-sidebar p-1.5 pt-0.5 pr-[max(0.375rem,env(safe-area-inset-right))] pb-[max(0.25rem,env(safe-area-inset-bottom))] pl-[max(0.375rem,env(safe-area-inset-left))] md:static md:h-auto md:w-24 md:flex-col md:border-t-0 md:border-r md:p-2 xl:w-52"
       >
         <Logo />
         <Suspense fallback={<NavLinks pathname={null} />}>

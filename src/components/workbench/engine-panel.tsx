@@ -1,7 +1,7 @@
 "use client";
 
-import { Cpu, Settings2 } from "lucide-react";
-import { useMemo } from "react";
+import { ChevronDown, Cpu, Settings2 } from "lucide-react";
+import { useMemo, useState } from "react";
 import { EnableThreads } from "@/components/offline/enable-threads";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -97,7 +97,12 @@ function EngineSettings() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Cài đặt engine">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Cài đặt engine"
+          className="pointer-coarse:size-11"
+        >
           <Settings2 />
         </Button>
       </PopoverTrigger>
@@ -206,7 +211,7 @@ function EngineSettings() {
   );
 }
 
-export function EnginePanel() {
+export function EnginePanel({ compact = false }: { compact?: boolean }) {
   const enabled = useEngineStore((state) => state.enabled);
   const status = useEngineStore((state) => state.status);
   const error = useEngineStore((state) => state.error);
@@ -219,6 +224,10 @@ export function EnginePanel() {
   const { fen, lines, depth, live, cached, terminal } =
     useCurrentLines(multipv);
   const score = lines[0]?.score;
+  const [opened, setOpened] = useState(false);
+  const full = !compact || opened;
+  const running = enabled && !terminal && status !== "error";
+  const rows = full ? lines : lines.slice(0, 1);
 
   let caption = "Đang tắt";
   if (enabled) {
@@ -238,7 +247,12 @@ export function EnginePanel() {
 
   return (
     <section aria-label="Stockfish" className="shrink-0 border-b">
-      <header className="flex items-center gap-3 px-3 py-2">
+      <header
+        className={cn(
+          "flex items-center gap-3 px-3",
+          compact ? "h-11" : "py-2",
+        )}
+      >
         {enabled && score ? (
           <ScoreBadge score={score} large />
         ) : (
@@ -270,19 +284,42 @@ export function EnginePanel() {
           </Button>
         </div>
       )}
-      {enabled && !terminal && status !== "error" && elo !== null && (
-        <LevelPick elo={elo} />
-      )}
-      {enabled && !terminal && status !== "error" && (
-        <ol
-          aria-label="Biến thể tốt nhất"
-          className="pb-2"
-          style={{ minHeight: `${multipv * 1.75 + 0.5}rem` }}
-        >
-          {lines.map((line, index) => (
-            <VariationRow key={index} line={line} fen={fen} />
-          ))}
-        </ol>
+      {running && (
+        <div className="flex items-start">
+          <div className="min-w-0 flex-1">
+            {elo !== null && <LevelPick elo={elo} />}
+            {(full || elo === null) && (
+              <ol
+                aria-label="Biến thể tốt nhất"
+                className={compact ? "pb-1" : "pb-2"}
+                style={{
+                  minHeight: `${(full ? multipv : 1) * 1.75 + (compact ? 0.25 : 0.5)}rem`,
+                }}
+              >
+                {rows.map((line, index) => (
+                  <VariationRow key={index} line={line} fen={fen} />
+                ))}
+              </ol>
+            )}
+          </div>
+          {compact && (
+            <button
+              type="button"
+              aria-label={opened ? "Thu gọn biến thể" : "Xem đủ biến thể"}
+              aria-expanded={opened}
+              onClick={() => setOpened(!opened)}
+              className="relative grid h-7 w-11 shrink-0 place-items-center text-muted-foreground outline-none after:absolute after:-inset-y-2 after:inset-x-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            >
+              <ChevronDown
+                aria-hidden
+                className={cn(
+                  "size-4 transition-transform duration-200",
+                  opened && "rotate-180",
+                )}
+              />
+            </button>
+          )}
+        </div>
       )}
       <span className="sr-only">
         {moveNumberLabel(fen, true)} {score ? formatScore(score) : ""}

@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  type DialogControl,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -224,15 +225,19 @@ function SaveForm({ onDone }: { onDone: () => void }) {
   );
 }
 
-export function SaveEntryDialog() {
-  const [open, setOpen] = useState(false);
+export function SaveEntryDialog({ open: given, onOpenChange }: DialogControl) {
+  const [own, setOwn] = useState(false);
+  const open = given ?? own;
+  const setOpen = onOpenChange ?? setOwn;
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="secondary" size="sm">
-          <BookmarkPlus aria-hidden /> Lưu
-        </Button>
-      </DialogTrigger>
+      {given === undefined && (
+        <DialogTrigger asChild>
+          <Button variant="secondary" size="sm">
+            <BookmarkPlus aria-hidden /> Lưu
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Lưu vào repertoire</DialogTitle>

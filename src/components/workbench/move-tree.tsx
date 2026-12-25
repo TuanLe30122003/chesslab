@@ -45,7 +45,9 @@ const MoveButton = memo(function MoveButton({
       aria-current={active ? "step" : undefined}
       className={cn(
         "rounded-[4px] px-1.5 py-0.5 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
-        wide && "flex w-full items-baseline justify-between gap-2 px-2 py-1",
+        wide
+          ? "flex w-full items-baseline justify-between gap-2 px-2 py-1 pointer-coarse:min-h-10 pointer-coarse:items-center"
+          : "pointer-coarse:py-2",
         active && "bg-primary text-primary-foreground hover:bg-primary",
       )}
     >
@@ -211,7 +213,7 @@ export function MoveTree() {
         ) : (
           <div
             key={item.key}
-            className="space-y-1 border-b border-border/50 bg-muted/25 py-1.5 pr-2 pl-3 text-[13px] leading-6"
+            className="space-y-1 border-b border-border/50 bg-muted/25 py-1.5 pr-2 pl-3 text-[13px] leading-6 pointer-coarse:leading-9"
           >
             {item.comment && (
               <p className="text-foreground/85">{item.comment}</p>

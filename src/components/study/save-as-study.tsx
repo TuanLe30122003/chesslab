@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  type DialogControl,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useCurrentOpening } from "@/components/workbench/book-panel";
@@ -63,15 +64,19 @@ function SaveForm({ onDone }: { onDone: () => void }) {
   );
 }
 
-export function SaveAsStudy() {
-  const [open, setOpen] = useState(false);
+export function SaveAsStudy({ open: given, onOpenChange }: DialogControl) {
+  const [own, setOwn] = useState(false);
+  const open = given ?? own;
+  const setOpen = onOpenChange ?? setOwn;
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm">
-          <FlaskConical aria-hidden /> Lưu thành nghiên cứu
-        </Button>
-      </DialogTrigger>
+      {given === undefined && (
+        <DialogTrigger asChild>
+          <Button size="sm">
+            <FlaskConical aria-hidden /> Lưu thành nghiên cứu
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Lưu thành nghiên cứu</DialogTitle>

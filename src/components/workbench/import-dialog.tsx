@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  type DialogControl,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { parsePgn, PgnError } from "@/lib/analysis/pgn";
@@ -33,9 +34,11 @@ export function readPosition(input: string): MoveTree | string {
   }
 }
 
-export function ImportDialog() {
+export function ImportDialog({ open: given, onOpenChange }: DialogControl) {
   const load = useWorkbench((state) => state.load);
-  const [open, setOpen] = useState(false);
+  const [own, setOwn] = useState(false);
+  const open = given ?? own;
+  const setOpen = onOpenChange ?? setOwn;
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -54,11 +57,13 @@ export function ImportDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="secondary" size="sm">
-          <Import aria-hidden /> Nhập
-        </Button>
-      </DialogTrigger>
+      {given === undefined && (
+        <DialogTrigger asChild>
+          <Button variant="secondary" size="sm">
+            <Import aria-hidden /> Nhập
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Nhập thế cờ hoặc ván cờ</DialogTitle>

@@ -32,7 +32,7 @@ export const VERDICT_STYLES: Record<
   blunder: { icon: CircleX, className: "text-blunder" },
 };
 
-export function MoveFeedback() {
+export function MoveFeedback({ compact = false }: { compact?: boolean }) {
   const current = useWorkbench((state) => state.current);
   const node = useWorkbench((state) => state.tree.nodes[state.current]);
   const parentFen = useWorkbench((state) =>
@@ -42,6 +42,7 @@ export function MoveFeedback() {
   const review = useReview(current);
 
   if (!node.move || !parentFen) {
+    if (compact) return null;
     return (
       <p className="border-b px-3 py-2 text-[13px] text-muted-foreground">
         Đi một nước cho bên nào cũng được, Stockfish sẽ chấm nước đó.
@@ -53,7 +54,12 @@ export function MoveFeedback() {
   const label = `${moveNumberLabel(parentFen, true)} ${node.move.san}`;
   if (!review) {
     return (
-      <p className="border-b px-3 py-2 text-[13px] text-muted-foreground">
+      <p
+        className={cn(
+          "shrink-0 border-b px-3 text-[13px] text-muted-foreground",
+          compact ? "flex h-9 items-center" : "py-2",
+        )}
+      >
         Đang chấm {label}…
       </p>
     );
@@ -68,6 +74,30 @@ export function MoveFeedback() {
     review.before.best && review.before.best !== node.move.uci
       ? uciLineToSan(parentFen, [review.before.best])[0]
       : null;
+
+  if (compact) {
+    return (
+      <p
+        data-testid="move-feedback"
+        data-verdict={verdict}
+        className="flex h-9 shrink-0 items-center gap-1.5 border-b px-3 text-[13px] whitespace-nowrap"
+      >
+        <Icon className={cn("size-4 shrink-0", className)} aria-hidden />
+        <span className="font-semibold">{label}</span>
+        <span className={className}>{VERDICTS[verdict].label}</span>
+        {best ? (
+          <span className="truncate text-muted-foreground">
+            Tốt nhất là{" "}
+            <span className="font-medium text-foreground">{best}</span>
+          </span>
+        ) : (
+          <span className="tabular truncate text-muted-foreground">
+            {formatScore(before)} → {formatScore(after)}
+          </span>
+        )}
+      </p>
+    );
+  }
 
   return (
     <div
