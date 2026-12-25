@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 const ANIMATION = 250;
+const CLICKS_IGNORED_AFTER_DROP = 60;
 
 export const shown = (page: Page, testId: string) =>
   page.getByTestId(testId).filter({ visible: true });
@@ -49,6 +50,7 @@ export async function drag(
   await page.mouse.down({ button });
   await page.mouse.move(end.x, end.y, { steps: 12 });
   await page.mouse.up({ button });
+  await page.waitForTimeout(CLICKS_IGNORED_AFTER_DROP);
 }
 
 export const AFTER_E4 = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR";

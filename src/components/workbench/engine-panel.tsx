@@ -2,6 +2,7 @@
 
 import { Cpu, Settings2 } from "lucide-react";
 import { useMemo } from "react";
+import { EnableThreads } from "@/components/offline/enable-threads";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -173,17 +174,7 @@ function EngineSettings() {
             Đang dùng: {VARIANTS[variant].label}
             {threads > 1 ? ` (${threads} luồng)` : ""}
           </p>
-          {STATIC_SITE &&
-            !globalThis.crossOriginIsolated &&
-            globalThis.navigator?.serviceWorker?.controller && (
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => window.location.reload()}
-              >
-                Tải lại trang để bật đa luồng
-              </Button>
-            )}
+          {STATIC_SITE && <EnableThreads />}
           <p className="text-xs text-muted-foreground">
             Stockfish là phần mềm tự do,{" "}
             <a

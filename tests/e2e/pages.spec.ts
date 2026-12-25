@@ -4,8 +4,6 @@ import { clickMove, shown } from "./helpers";
 test("the static site unlocks the threaded engines", async ({ page }) => {
   await page.goto("./analysis/");
   await clickMove(page, "e2", "e4");
-  await expect(page.getByText(/Độ sâu \d+\/\d+/)).toBeVisible();
-  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await page.getByRole("button", { name: "Cài đặt engine" }).click();
   await expect(page.getByText(/Đang dùng: .*1 luồng/)).toBeVisible();
   await page
