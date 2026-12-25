@@ -74,3 +74,20 @@ test("the first visit never reloads by itself", async ({ page }) => {
     "Sicilian",
   );
 });
+
+test("an opening article shows before any script runs", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    javaScriptEnabled: false,
+  });
+  const page = await context.newPage();
+  await page.goto("./openings/caro-kann/");
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Trung cuộc", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("Kế hoạch của Trắng")).toBeVisible();
+  await context.close();
+});

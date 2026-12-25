@@ -13,6 +13,7 @@ import { MemberList } from "@/components/openings/member-list";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatsNotice } from "@/components/workbench/book-panel";
+import { STATIC_SITE } from "@/lib/site";
 import { openingPage, openingSlugs } from "@/server/book";
 
 export const generateStaticParams = () =>
@@ -138,6 +139,7 @@ async function OpeningArticle({
 export default function OpeningPage({
   params,
 }: PageProps<"/openings/[slug]">) {
+  if (STATIC_SITE) return <OpeningArticle params={params} />;
   return (
     <Suspense
       fallback={
