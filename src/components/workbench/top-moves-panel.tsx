@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
+import { useReorder } from "@/hooks/use-reorder";
 import { moveNumberLabel, positionStatus } from "@/lib/chess/position";
 import { VERDICTS } from "@/lib/engine/score";
 import { requestLines, useEngineStore } from "@/lib/engine/store";
@@ -29,6 +30,11 @@ export function TopMovesPanel() {
   const moves = useMemo(
     () => topMoves(fen, JSON.parse(signature)),
     [fen, signature],
+  );
+
+  const list = useReorder<HTMLOListElement>(
+    fen,
+    moves.map(({ uci }) => uci).join(" "),
   );
 
   useEffect(() => requestLines(TOP_MOVE_COUNT), []);
@@ -65,14 +71,14 @@ export function TopMovesPanel() {
           {complete ? `Độ sâu ${depth}` : `Đang tính, độ sâu ${depth}`}
         </span>
       </p>
-      <ol aria-label="Các nước tốt nhất">
+      <ol ref={list} aria-label="Các nước tốt nhất" className="relative">
         {moves.map((move, index) => {
           const { icon: Icon, className } = VERDICT_STYLES[move.verdict];
           return (
-            <li key={move.uci} className="border-b">
+            <li key={move.uci} data-key={move.uci} className="border-b bg-panel">
               <button
                 type="button"
-                className="flex w-full items-start gap-3 px-3 py-2 text-left outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
+                className="flex w-full items-start gap-3 px-3 py-2 text-left outline-none hover:bg-accent active:bg-accent focus-visible:bg-accent focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
                 onClick={() => playUciLine([move.uci])}
               >
                 <span className="tabular w-3 shrink-0 text-[13px] leading-5 text-muted-foreground">

@@ -44,7 +44,7 @@ const MoveButton = memo(function MoveButton({
       onClick={() => goTo(id)}
       aria-current={active ? "step" : undefined}
       className={cn(
-        "rounded-[4px] px-1.5 py-0.5 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+        "rounded-[4px] px-1.5 py-0.5 text-left outline-none hover:bg-accent active:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
         wide
           ? "flex w-full items-baseline justify-between gap-2 px-2 py-1 pointer-coarse:relative pointer-coarse:min-h-10 pointer-coarse:items-center pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-0.5"
           : "pointer-coarse:py-2",

@@ -51,7 +51,7 @@ export function StrengthControl() {
             aria-pressed={elo === level.elo}
             onClick={() => commit(level.elo ?? FULL)}
             className={cn(
-              "tabular h-7 flex-auto pointer-coarse:h-11 pointer-coarse:text-[13px] rounded-md bg-secondary px-1.5 text-xs font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+              "tabular h-7 flex-auto transition-[scale] active:scale-95 pointer-coarse:h-11 pointer-coarse:text-[13px] rounded-md bg-secondary px-1.5 text-xs font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
               elo === level.elo &&
                 "bg-primary text-primary-foreground hover:text-primary-foreground",
             )}

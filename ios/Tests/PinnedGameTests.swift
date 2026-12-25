@@ -36,6 +36,14 @@ struct PinnedGameTests {
         #expect(game.positions[1].to == "e4")
     }
 
+    @Test func readsAHapticMessage() throws {
+        let text = #"{"type":"haptic","strength":"medium"}"#
+        let message = try JSONDecoder().decode(CardMessage.self, from: Data(text.utf8))
+        #expect(message.type == .haptic)
+        #expect(message.strength == .medium)
+        #expect(message.game == nil)
+    }
+
     @Test(arguments: [(-3, 0), (0, 0), (1, 1), (9, 1)])
     func staysInsideTheGame(wanted: Int, expected: Int) throws {
         #expect(try sampleGame().at(ply: wanted).ply == expected)

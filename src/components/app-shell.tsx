@@ -12,7 +12,8 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, ViewTransition, type ReactNode } from "react";
+import { useSlidingMarker } from "@/hooks/use-sliding-marker";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -23,6 +24,14 @@ const LINKS = [
   { href: "/repertoire", label: "Repertoire", icon: Library },
 ];
 
+const SECTION_CHANGE = ["section"];
+
+const highlight = (marker: HTMLElement, link: HTMLElement) => {
+  marker.style.width = `${link.offsetWidth}px`;
+  marker.style.height = `${link.offsetHeight}px`;
+  marker.style.transform = `translate(${link.offsetLeft}px, ${link.offsetTop}px)`;
+};
+
 function NavLinks({ pathname }: { pathname: string | null }) {
   return LINKS.map(({ href, label, icon: Icon }) => {
     const active =
@@ -32,10 +41,11 @@ function NavLinks({ pathname }: { pathname: string | null }) {
       <Link
         key={href}
         href={href}
+        transitionTypes={SECTION_CHANGE}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-0.5 text-[11px] leading-4 whitespace-nowrap text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring md:flex-none md:gap-1 md:px-2 md:py-2.5 md:short:gap-0.5 md:short:py-1.5 xl:flex-row xl:gap-3 xl:px-3 xl:text-sm",
-          active && "bg-accent font-medium text-accent-foreground",
+          "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-0.5 text-[11px] leading-4 whitespace-nowrap text-muted-foreground outline-none transition-[color,background-color,scale] active:scale-94 hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring md:flex-none md:gap-1 md:px-2 md:py-2.5 md:short:gap-0.5 md:short:py-1.5 xl:flex-row xl:gap-3 xl:px-3 xl:text-sm",
+          active && "font-medium text-accent-foreground hover:bg-transparent",
         )}
       >
         <Icon
@@ -92,12 +102,23 @@ function Logo() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const { list, marker } = useSlidingMarker<HTMLElement, HTMLSpanElement>(
+    "a[aria-current=page]",
+    highlight,
+  );
   return (
     <div className="flex min-h-dvh flex-col-reverse md:h-dvh md:flex-row">
       <nav
+        ref={list}
+        style={{ viewTransitionName: "site-nav" }}
         aria-label="Điều hướng chính"
-        className="sticky bottom-0 z-40 flex h-(--nav-height) shrink-0 gap-1 border-t bg-sidebar p-1.5 pt-0.5 pr-[max(0.375rem,env(safe-area-inset-right))] pb-[max(0.25rem,env(safe-area-inset-bottom))] pl-[max(0.375rem,env(safe-area-inset-left))] md:static md:h-auto md:w-24 md:flex-col md:border-t-0 md:border-r md:p-2 short:no-scrollbar md:short:overflow-y-auto md:short:pb-[max(0.5rem,env(safe-area-inset-bottom))] xl:w-52"
+        className="sticky bottom-0 z-40 flex h-(--nav-height) shrink-0 gap-1 border-t bg-sidebar p-1.5 pt-0.5 pr-[max(0.375rem,env(safe-area-inset-right))] pb-[max(0.25rem,env(safe-area-inset-bottom))] pl-[max(0.375rem,env(safe-area-inset-left))] md:relative md:h-auto md:w-24 md:flex-col md:border-t-0 md:border-r md:p-2 short:no-scrollbar md:short:overflow-y-auto md:short:pb-[max(0.5rem,env(safe-area-inset-bottom))] xl:w-52"
       >
+        <span
+          ref={marker}
+          aria-hidden
+          className="pointer-events-none absolute top-0 left-0 -z-10 rounded-md bg-accent opacity-0 transition-transform duration-300 ease-out"
+        />
         <Logo />
         <Suspense fallback={<NavLinks pathname={null} />}>
           <ActiveNavLinks />
@@ -105,9 +126,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="hidden flex-1 md:block" />
         <ThemeToggle />
       </nav>
-      <main className="min-w-0 flex-1 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:min-h-0 md:pl-0 md:overflow-y-auto">
-        {children}
-      </main>
+      <ViewTransition
+        default="none"
+        update={{ section: "page", default: "none" }}
+      >
+        <main className="min-w-0 flex-1 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:min-h-0 md:pl-0 md:overflow-y-auto">
+          {children}
+        </main>
+      </ViewTransition>
     </div>
   );
 }

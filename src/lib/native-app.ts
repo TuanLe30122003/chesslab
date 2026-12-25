@@ -11,6 +11,8 @@ export type CardMessage =
   | { type: "pin"; game: PinnedGame }
   | { type: "update"; game: PinnedGame };
 
+export type Knock = "light" | "medium";
+
 interface AppWindow extends Window {
   webkit?: {
     messageHandlers?: {
@@ -31,6 +33,12 @@ export async function sendToCard(message: CardMessage): Promise<CardState> {
   const bridge = appBridge();
   if (!bridge) throw new Error("Không chạy trong app ChessLab");
   return bridge.postMessage(JSON.stringify(message));
+}
+
+export function haptic(strength: Knock) {
+  appBridge()
+    ?.postMessage(JSON.stringify({ type: "haptic", strength }))
+    .catch(() => undefined);
 }
 
 export function onCardChange(listener: (state: CardState) => void) {

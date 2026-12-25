@@ -68,7 +68,7 @@ const Branch = memo(function Branch({
           <li key={child.san}>
             <div
               className={cn(
-                "flex items-center rounded-md text-[13px] hover:bg-accent",
+                "flex items-center rounded-md text-[13px] hover:bg-accent active:bg-accent",
                 selected && "bg-accent",
               )}
               style={{ paddingLeft: `${depth * 0.625}rem` }}

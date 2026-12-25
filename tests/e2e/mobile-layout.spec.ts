@@ -274,3 +274,34 @@ test("the logo stays in the side navigation on a computer", async ({
   ).toBeInViewport();
   await context.close();
 });
+
+test("the markers slide to the chosen tab and section", async ({ page }) => {
+  const under = (marker: string, active: string) =>
+    page.evaluate(
+      ([first, second]) => {
+        const mark = document.querySelector(first)!.getBoundingClientRect();
+        const item = document.querySelector(second)!.getBoundingClientRect();
+        return Math.round(
+          Math.max(
+            Math.abs(mark.left - item.left),
+            Math.abs(mark.right - item.right),
+          ),
+        );
+      },
+      [marker, active] as const,
+    );
+  const tab = ["[data-slot=tabs-marker]", "[role=tab][data-state=active]"] as const;
+  const section = ["nav > span[aria-hidden]", "nav a[aria-current=page]"] as const;
+
+  await page.goto("./analysis");
+  await expect.poll(() => under(...tab)).toBeLessThanOrEqual(1);
+  await expect.poll(() => under(...section)).toBeLessThanOrEqual(1);
+  await page.getByRole("tab", { name: "Ghi chú" }).tap();
+  await expect.poll(() => under(...tab)).toBeLessThanOrEqual(1);
+  await page.getByRole("link", { name: "Repertoire" }).tap();
+  await expect(page.getByRole("link", { name: "Repertoire" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect.poll(() => under(...section)).toBeLessThanOrEqual(1);
+});

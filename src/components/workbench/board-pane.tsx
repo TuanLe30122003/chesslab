@@ -12,7 +12,13 @@ import {
   RotateCcw,
   Undo2,
 } from "lucide-react";
-import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { Board } from "@/components/board/board";
 import { ENGINE_ARROW, LEVEL_ARROW } from "@/components/board/colors";
 import { EvalBar } from "@/components/board/eval-bar";
@@ -23,11 +29,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { usePen } from "@/lib/analysis/pen";
+import type { WorkbenchState } from "@/lib/analysis/workbench-store";
 import { positionKey } from "@/lib/chess/position";
 import { useEngineStore } from "@/lib/engine/store";
 import { pickKey } from "@/lib/engine/strength";
 import { cn } from "@/lib/utils";
-import { useWorkbench } from "./context";
+import { haptic } from "@/lib/native-app";
+import { useWorkbench, useWorkbenchStore } from "./context";
 import { useCurrentScore } from "./use-review";
 
 export function ToolButton({
@@ -58,7 +66,7 @@ function BoardEvalBar({ slim }: { slim: boolean }) {
 function ConnectedBoard({ engine }: { engine: boolean }) {
   const node = useWorkbench((state) => state.tree.nodes[state.current]);
   const orientation = useWorkbench((state) => state.orientation);
-  const play = useWorkbench((state) => state.play);
+  const store = useWorkbenchStore();
   const toggleArrow = useWorkbench((state) => state.toggleArrow);
   const toggleSquare = useWorkbench((state) => state.toggleSquare);
   const key = positionKey(node.fen);
@@ -72,6 +80,16 @@ function ConnectedBoard({ engine }: { engine: boolean }) {
         : state.picks[pickKey(key, state.elo)]?.uci;
     return move ?? null;
   });
+
+  const play = useCallback<WorkbenchState["play"]>(
+    (from, to, promotion) => {
+      if (!store.getState().play(from, to, promotion)) return false;
+      const { tree, current } = store.getState();
+      haptic(tree.nodes[current].move?.san.includes("x") ? "medium" : "light");
+      return true;
+    },
+    [store],
+  );
 
   return (
     <Board

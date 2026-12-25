@@ -6,6 +6,7 @@ import { AFTER_E4, clickMove, expectPlacement, shown, START } from "./helpers";
 interface AppWindow extends Window {
   appGame: PinnedGame | null;
   appRefuses: string | null;
+  appKnocks: string[];
   webkit: unknown;
 }
 
@@ -20,11 +21,17 @@ test.beforeEach(async ({ page }) => {
     const target = window as unknown as AppWindow;
     target.appGame = null;
     target.appRefuses = null;
+    target.appKnocks = [];
     target.webkit = {
       messageHandlers: {
         chesslab: {
           postMessage: async (text: string) => {
-            const message = JSON.parse(text) as CardMessage;
+            const message = JSON.parse(text) as
+              | CardMessage
+              | { type: "haptic"; strength: string };
+            if (message.type === "haptic") {
+              target.appKnocks.push(message.strength);
+            }
             if (message.type === "pin") {
               if (target.appRefuses) throw new Error(target.appRefuses);
               target.appGame = message.game;
@@ -136,4 +143,21 @@ test("says why the app could not show the card", async ({ page }) => {
   await page.getByRole("button", { name: "Ghim ván cờ" }).click();
   await expect(page.getByText("Hãy bật trong Cài đặt")).toBeVisible();
   await expect(page.getByRole("button", { name: "Ghim ván cờ" })).toBeVisible();
+});
+
+test("the phone knocks lightly for a move and harder for a capture", async ({
+  page,
+}) => {
+  await clickMove(page, "e2", "e4");
+  await clickMove(page, "d7", "d5");
+  await clickMove(page, "e4", "e5");
+  await clickMove(page, "d5", "d4");
+  await clickMove(page, "c2", "c3");
+  await clickMove(page, "d4", "c3");
+  await page.getByRole("button", { name: /Lùi một nước/ }).tap();
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as unknown as AppWindow).appKnocks),
+    )
+    .toEqual(["light", "light", "light", "light", "light", "medium"]);
 });

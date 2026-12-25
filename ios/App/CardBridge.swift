@@ -1,17 +1,25 @@
+import UIKit
 import WebKit
 
 struct CardMessage: Decodable {
     enum Kind: String, Decodable {
-        case status, pin, update, unpin
+        case status, pin, update, unpin, haptic
+    }
+
+    enum Strength: String, Decodable {
+        case light, medium
     }
 
     var type: Kind
     var game: PinnedGame?
+    var strength: Strength?
 }
 
 @MainActor
 final class CardBridge: NSObject, WKScriptMessageHandlerWithReply {
     private let card: GameCardController
+    private let light = UIImpactFeedbackGenerator(style: .light)
+    private let medium = UIImpactFeedbackGenerator(style: .medium)
 
     init(card: GameCardController) {
         self.card = card
@@ -48,6 +56,10 @@ final class CardBridge: NSObject, WKScriptMessageHandlerWithReply {
         case .update:
             guard let game = message.game else { throw CardError.invalidGame }
             await card.update(game)
+        case .haptic:
+            let generator = message.strength == .medium ? medium : light
+            generator.impactOccurred()
+            generator.prepare()
         }
     }
 }

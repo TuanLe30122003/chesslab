@@ -39,7 +39,7 @@ function FilterChip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "relative h-7 min-w-7 rounded-md border px-2 text-xs text-muted-foreground outline-none after:absolute after:inset-x-0 pointer-coarse:h-9 pointer-coarse:min-w-10 pointer-coarse:px-3 pointer-coarse:text-[13px] pointer-coarse:after:-inset-y-1 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+        "relative h-7 min-w-7 rounded-md border transition-[scale] active:scale-95 px-2 text-xs text-muted-foreground outline-none after:absolute after:inset-x-0 pointer-coarse:h-9 pointer-coarse:min-w-10 pointer-coarse:px-3 pointer-coarse:text-[13px] pointer-coarse:after:-inset-y-1 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
         active && "border-primary bg-primary/15 font-medium text-foreground",
       )}
     >

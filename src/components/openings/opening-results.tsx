@@ -34,7 +34,7 @@ export function OpeningResults({
                 showLine(sans);
                 onPick?.();
               }}
-              className="grid w-full grid-cols-[2.5rem_1fr] rounded-md px-2 py-1.5 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+              className="grid w-full grid-cols-[2.5rem_1fr] rounded-md px-2 py-1.5 text-left outline-none hover:bg-accent active:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="pt-px font-mono text-xs text-book">{eco}</span>
               <span className="min-w-0">

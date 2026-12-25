@@ -168,10 +168,46 @@ html:has(.stage-frame) {
   scrollbar-color: var(--border) transparent;
 }
 
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.page),
+::view-transition-group(site-nav),
+::view-transition-new(site-nav),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(site-nav) {
+  z-index: 1;
+}
+
+::view-transition-old(site-nav),
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-old(.page) {
+  animation: page-fade 90ms ease-in both reverse;
+}
+
+::view-transition-new(.page) {
+  animation: page-fade 180ms ease-out both;
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
-  ::after {
+  ::after,
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
