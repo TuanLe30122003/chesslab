@@ -96,7 +96,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col-reverse md:h-dvh md:flex-row">
       <nav
         aria-label="Điều hướng chính"
-        className="sticky bottom-0 z-40 flex shrink-0 gap-1 border-t bg-sidebar p-1.5 md:static md:w-24 md:flex-col md:border-t-0 md:border-r md:p-2 xl:w-52"
+        className="sticky bottom-0 z-40 flex shrink-0 gap-1 border-t bg-sidebar p-1.5 pr-[max(0.375rem,env(safe-area-inset-right))] pb-[max(0.375rem,env(safe-area-inset-bottom))] pl-[max(0.375rem,env(safe-area-inset-left))] md:static md:w-24 md:flex-col md:border-t-0 md:border-r md:p-2 xl:w-52"
       >
         <Logo />
         <Suspense fallback={<NavLinks pathname={null} />}>
@@ -105,7 +105,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="hidden flex-1 md:block" />
         <ThemeToggle />
       </nav>
-      <main className="min-w-0 flex-1 md:min-h-0 md:overflow-y-auto">
+      <main className="min-w-0 flex-1 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:min-h-0 md:pl-0 md:overflow-y-auto">
         {children}
       </main>
     </div>

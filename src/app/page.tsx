@@ -3,10 +3,12 @@ import { Suspense } from "react";
 import { MiniBoard } from "@/components/board/mini-board";
 import { QuickSearch } from "@/components/dashboard/quick-search";
 import { ResumeAnalysis } from "@/components/dashboard/resume-analysis";
+import { InstallSection } from "@/components/offline/install-section";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Side } from "@/lib/chess/position";
 import { GUIDES } from "@/lib/openings/guides";
 import { illustrate } from "@/lib/openings/illustration";
+import { STATIC_SITE } from "@/lib/site";
 import { OverviewView } from "@/library/views";
 
 function GuideShelf({ side, title }: { side: Side; title: string }) {
@@ -60,6 +62,7 @@ export default function DashboardPage() {
           <OverviewView />
         </Suspense>
       </div>
+      {STATIC_SITE && <InstallSection />}
       <GuideShelf side="white" title="Khai cuộc cho Trắng" />
       <GuideShelf side="black" title="Phòng thủ cho Đen" />
     </div>

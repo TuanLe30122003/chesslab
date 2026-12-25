@@ -3,7 +3,9 @@ import { createServer } from "node:http";
 import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const out = join(dirname(fileURLToPath(import.meta.url)), "..", "out");
+const out =
+  process.env.OUT_DIR ??
+  join(dirname(fileURLToPath(import.meta.url)), "..", "out");
 const basePath = process.env.BASE_PATH ?? "/chesslab";
 const port = Number(process.env.PORT ?? 3200);
 
@@ -13,9 +15,11 @@ const TYPES = {
   ".ico": "image/x-icon",
   ".js": "application/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
   ".svg": "image/svg+xml",
   ".txt": "text/plain; charset=utf-8",
   ".wasm": "application/wasm",
+  ".webmanifest": "application/manifest+json",
   ".woff2": "font/woff2",
 };
 

@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "ChessLab",
+  "short_name": "ChessLab",
+  "description": "Nghiên cứu khai cuộc và phân tích thế cờ với Stockfish",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121310",
+  "theme_color": "#121310",
+  "categories": ["games", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

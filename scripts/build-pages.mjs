@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { cp, rm, writeFile } from "node:fs/promises";
+import { rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -18,9 +18,6 @@ const run = (command, args) => {
 await rm(join(root, "out"), { recursive: true, force: true });
 run(process.execPath, ["scripts/copy-engine.mjs"]);
 run(process.execPath, ["node_modules/next/dist/bin/next", "build"]);
-await cp(
-  join(root, "scripts", "pages", "isolation-worker.js"),
-  join(root, "out", "isolation-worker.js"),
-);
+run(process.execPath, ["scripts/offline-files.mjs"]);
 await writeFile(join(root, "out", ".nojekyll"), "");
 console.log(`out/ built for base path "${basePath || "/"}"`);

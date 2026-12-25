@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import { AppShell } from "@/components/app-shell";
 import { PieceSprite } from "@/components/board/piece-sprite";
-import { IsolationWorker } from "@/components/isolation-worker";
+import { OfflineWorker } from "@/components/offline/offline-worker";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -23,6 +23,12 @@ const code = JetBrains_Mono({
 export const metadata: Metadata = {
   title: { default: "ChessLab", template: "%s | ChessLab" },
   description: "Nghiên cứu khai cuộc và phân tích thế cờ với Stockfish",
+  appleWebApp: { title: "ChessLab", statusBarStyle: "black" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#121310",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -33,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body>
-        {STATIC_SITE && <IsolationWorker />}
+        {STATIC_SITE && <OfflineWorker />}
         <PieceSprite />
         <ThemeProvider>
           <TooltipProvider delayDuration={300}>

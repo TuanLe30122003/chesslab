@@ -31,7 +31,17 @@ Cập nhật trang: `npm run deploy:pages`. Lệnh này build bản tĩnh trên 
 | --- | --- | --- |
 | Nghiên cứu, Repertoire | PostgreSQL | `localStorage` của trình duyệt, không đồng bộ giữa các máy |
 | Bộ nhớ đệm phân tích | PostgreSQL | Chỉ trong lúc mở trang |
+| Dùng khi không có mạng | Không cần mạng, nhưng phải bật máy chủ | Có, sau lần mở đầu tiên |
 | Stockfish đa luồng | Header của máy chủ | Lần đầu dùng 1 luồng; service worker thêm header nên từ lần tải sau có đa luồng |
+
+### Cài như app và dùng offline
+
+- iPhone, iPad: mở bằng Safari, bấm ••• rồi Chia sẻ, kéo bảng lên và chọn Thêm vào Màn hình chính. App có chỗ lưu riêng với Safari, nên nghiên cứu tạo trong Safari không tự chuyển sang.
+- Android, máy tính: bấm "Cài ChessLab" ở trang Tổng quan khi trình duyệt hỗ trợ.
+
+[worker.js](scripts/pages/worker.js) lưu sẵn các trang chính, dữ liệu khai cuộc và engine Lite (khoảng 3,5 MB). 164 bài viết khai cuộc (khoảng 6 MB) tự tải trong app đã cài, hoặc tải bằng nút ở Tổng quan. Engine đầy đủ được giữ lại sau lần dùng đầu tiên.
+
+Có mạng thì trang luôn lấy bản mới nhất. [offline-files.mjs](scripts/offline-files.mjs) ghi danh sách file và mã phiên bản lúc build; bản lưu cũ bị xóa khi mọi cửa sổ đang mở đã đóng.
 
 Thử bản tĩnh trên máy: `npm run build:pages` rồi `npm run preview:pages`, mở http://localhost:3200/chesslab/. Biến `BASE_PATH` đổi đường dẫn gốc.
 
