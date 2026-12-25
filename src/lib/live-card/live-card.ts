@@ -18,7 +18,13 @@ export const useLiveCard = create<{ pinned: boolean; playing: boolean }>(
   () => ({ pinned: false, playing: false }),
 );
 
-let audio: HTMLAudioElement | null = null;
+interface Player {
+  frame: HTMLIFrameElement;
+  view: Window & typeof globalThis;
+  audio: HTMLAudioElement;
+}
+
+let player: Player | null = null;
 
 function silence(): Blob {
   const samples = SAMPLE_RATE * SILENCE_SECONDS;
@@ -43,38 +49,41 @@ function silence(): Blob {
   return new Blob([bytes], { type: "audio/wav" });
 }
 
-function createAudio(): HTMLAudioElement {
-  const element = new Audio(URL.createObjectURL(silence()));
-  element.loop = true;
+function createPlayer(): Player {
+  const frame = document.createElement("iframe");
+  frame.hidden = true;
+  document.body.append(frame);
+  const view = frame.contentWindow as Player["view"];
+  const audio = new view.Audio(URL.createObjectURL(silence()));
+  audio.loop = true;
   const follow = () => {
-    if (audio === element) useLiveCard.setState({ playing: !element.paused });
+    if (player?.audio === audio) {
+      useLiveCard.setState({ playing: !audio.paused });
+    }
   };
-  element.addEventListener("play", follow);
-  element.addEventListener("pause", follow);
-  return element;
+  audio.addEventListener("play", follow);
+  audio.addEventListener("pause", follow);
+  return { frame, view, audio };
 }
 
 export function unpinLiveCard() {
-  if (audio) {
-    const element = audio;
-    const source = element.src;
-    audio = null;
-    element.pause();
-    element.removeAttribute("src");
-    element.load();
-    URL.revokeObjectURL(source);
+  if (player) {
+    const { frame, audio } = player;
+    player = null;
+    audio.pause();
+    URL.revokeObjectURL(audio.src);
+    frame.remove();
   }
-  if ("mediaSession" in navigator) navigator.mediaSession.metadata = null;
   useLiveCard.setState({ pinned: false, playing: false });
 }
 
 export async function pinLiveCard() {
-  audio ??= createAudio();
+  player ??= createPlayer();
   useLiveCard.setState({ pinned: true });
   try {
-    await audio.play();
+    await player.audio.play();
   } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") return;
+    if ((error as DOMException).name === "AbortError") return;
     unpinLiveCard();
     throw error;
   }
@@ -88,8 +97,9 @@ export function showLiveCard({
   ply,
   total,
 }: LiveCard) {
-  const { mediaSession } = navigator;
-  mediaSession.metadata = new MediaMetadata({
+  if (!player) return;
+  const { MediaMetadata, navigator } = player.view;
+  navigator.mediaSession.metadata = new MediaMetadata({
     title,
     artist,
     album,
@@ -100,13 +110,13 @@ export function showLiveCard({
         type: "image/png",
       },
       {
-        src: asset("/icons/icon-192.png"),
+        src: new URL(asset("/icons/icon-192.png"), location.href).href,
         sizes: "192x192",
         type: "image/png",
       },
     ],
   });
-  mediaSession.setPositionState({
+  navigator.mediaSession.setPositionState({
     duration: Math.max(1, total),
     position: ply,
     playbackRate: NEARLY_STILL,
@@ -114,11 +124,8 @@ export function showLiveCard({
 }
 
 export function handleLiveCardSteps(step: (offset: number) => void) {
-  const { mediaSession } = navigator;
+  if (!player) return;
+  const { mediaSession } = player.view.navigator;
   mediaSession.setActionHandler("previoustrack", () => step(-1));
   mediaSession.setActionHandler("nexttrack", () => step(1));
-  return () => {
-    mediaSession.setActionHandler("previoustrack", null);
-    mediaSession.setActionHandler("nexttrack", null);
-  };
 }

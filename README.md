@@ -63,6 +63,7 @@ Nút "Ghim ván cờ" ở Phân tích và Nghiên cứu (chỉ hiện trên máy
 - Thẻ có ảnh bàn cờ, nước vừa đi, điểm engine và các nước gần nhất. Thanh thời gian là số nước: 0:04 nghĩa là đang ở nước thứ 4.
 - Nút lùi và tiến của thẻ đi lùi, đi tiến một nước.
 - Thẻ tồn tại nhờ một đoạn âm thanh im lặng, nên nhạc từ app khác sẽ dừng. Live Activity thật chỉ có trong app native.
+- Âm thanh nằm trong một iframe ẩn. Dừng phát hay xóa nội dung thì iOS vẫn giữ một thẻ trống, chỉ khi gỡ iframe thẻ mới biến mất.
 
 Mã nằm ở `src/lib/live-card` và [live-card-button.tsx](src/components/workbench/live-card-button.tsx).
 

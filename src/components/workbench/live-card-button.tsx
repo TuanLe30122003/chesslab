@@ -67,10 +67,9 @@ function LiveCardContent() {
   const { title, artist, album } = summary;
   const ply = path.length - 1;
 
-  useEffect(
-    () => handleLiveCardSteps((offset) => store.getState().step(offset)),
-    [store],
-  );
+  useEffect(() => {
+    handleLiveCardSteps((offset) => store.getState().step(offset));
+  }, [store]);
 
   useEffect(() => {
     if (!artwork) return;
