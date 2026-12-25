@@ -5,6 +5,7 @@ import { lookupAnalyses, rememberAnalysis } from "./cache-client";
 import { Engine } from "./engine";
 import {
   mergeEval,
+  satisfies,
   terminalEval,
   type EvalLine,
   type PositionEval,
@@ -354,6 +355,23 @@ export function requestLines(lines: number) {
     lineRequests.delete(request);
     pump();
   };
+}
+
+export function analysed(key: string, limit: number): Promise<void> {
+  const isDone = ({ enabled, status, evaluations, depth }: EngineState) =>
+    !enabled || status === "error" || satisfies(evaluations[key], depth, 1);
+  return new Promise((resolve) => {
+    if (isDone(get())) return resolve();
+    const finish = () => {
+      clearTimeout(timer);
+      stop();
+      resolve();
+    };
+    const timer = setTimeout(finish, limit);
+    const stop = useEngineStore.subscribe((state) => {
+      if (isDone(state)) finish();
+    });
+  });
 }
 
 export function pickAgain() {

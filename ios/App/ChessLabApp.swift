@@ -2,6 +2,10 @@ import SwiftUI
 
 @main
 struct ChessLabApp: App {
+    init() {
+        GameCardController.shared.onRefresh = { await SiteController.shared.readNewScreenshots() }
+    }
+
     var body: some Scene {
         WindowGroup {
             SiteView()
@@ -15,7 +19,7 @@ struct ChessLabApp: App {
 struct SiteView: UIViewRepresentable {
     func makeUIView(context: Context) -> UIView {
         SiteController.shared.start()
-        return SiteController.shared.webView
+        return SiteController.shared.view
     }
 
     func updateUIView(_ view: UIView, context: Context) {}

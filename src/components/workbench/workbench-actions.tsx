@@ -45,7 +45,7 @@ function CompactActions({ title, study }: { title?: string; study: boolean }) {
           className="w-60"
         >
           <DropdownMenuItem onSelect={() => setOpened("import")}>
-            <Import aria-hidden /> Nhập FEN hoặc PGN
+            <Import aria-hidden /> Nhập ảnh, FEN hoặc PGN
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setOpened("entry")}>
             <BookmarkPlus aria-hidden /> Lưu vào repertoire

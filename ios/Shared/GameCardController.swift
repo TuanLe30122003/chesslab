@@ -18,6 +18,19 @@ enum CardError: LocalizedError {
     }
 }
 
+enum CatchUp: String, Sendable {
+    case read, unclear, none, failed
+
+    var note: String? {
+        switch self {
+        case .read: nil
+        case .unclear: "Mở ChessLab để xem lại ảnh"
+        case .none: "Chưa có ảnh mới"
+        case .failed: "Mở ChessLab để đọc ảnh"
+        }
+    }
+}
+
 @MainActor
 final class GameCardController {
     static let shared = GameCardController(
@@ -25,11 +38,13 @@ final class GameCardController {
     )
 
     var onChange: ((CardState) -> Void)?
+    var onRefresh: (() async -> CatchUp)?
     private(set) var unseenPly: Int?
 
     private let file: URL
     private var stored: PinnedGame?
     private var watcher: Task<Void, Never>?
+    private var refreshing = false
 
     init(file: URL) {
         self.file = file
@@ -51,6 +66,10 @@ final class GameCardController {
     var state: CardState {
         guard activity != nil, let game else { return CardState(pinned: false) }
         return CardState(pinned: true, ply: game.ply)
+    }
+
+    var takesPictures: Bool {
+        state.pinned && game?.takesPictures == true
     }
 
     func pin(_ game: PinnedGame) async throws {
@@ -88,6 +107,16 @@ final class GameCardController {
         onChange?(state)
     }
 
+    func refresh() async {
+        guard !refreshing, state.pinned, let game, let onRefresh else { return }
+        refreshing = true
+        defer { refreshing = false }
+        await show(game, note: "Đang đọc ảnh…")
+        let outcome = await onRefresh()
+        guard state.pinned, let latest = self.game else { return }
+        await show(latest, note: outcome.note)
+    }
+
     func markSeen() {
         unseenPly = nil
     }
@@ -105,8 +134,8 @@ final class GameCardController {
         }
     }
 
-    private func show(_ game: PinnedGame) async {
-        guard let content = GameAttributes.ContentState(game) else { return }
+    private func show(_ game: PinnedGame, note: String? = nil) async {
+        guard let content = GameAttributes.ContentState(game, note: note) else { return }
         save(game)
         await Self.updateAll(content)
     }

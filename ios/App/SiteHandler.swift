@@ -46,14 +46,20 @@ struct Site {
 
 final class SiteHandler: NSObject, WKURLSchemeHandler {
     private let site: Site
+    private let inbox: PictureInbox
 
-    init(site: Site = .bundled) {
+    init(site: Site = .bundled, inbox: PictureInbox = .shared) {
         self.site = site
+        self.inbox = inbox
     }
 
     func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
         guard let url = task.request.url else {
             task.didFailWithError(URLError(.badURL))
+            return
+        }
+        if url.path() == Site.basePath + PictureInbox.path {
+            answerWithPicture(task, url)
             return
         }
         let found = site.file(for: url)
@@ -78,4 +84,17 @@ final class SiteHandler: NSObject, WKURLSchemeHandler {
     }
 
     func webView(_ webView: WKWebView, stop task: any WKURLSchemeTask) {}
+
+    private func answerWithPicture(_ task: any WKURLSchemeTask, _ url: URL) {
+        let picture = inbox.take()
+        let response = HTTPURLResponse(
+            url: url,
+            statusCode: picture == nil ? 204 : 200,
+            httpVersion: "HTTP/1.1",
+            headerFields: ["Content-Type": "image/png", "Cache-Control": "no-store"]
+        )!
+        task.didReceive(response)
+        if let picture { task.didReceive(picture) }
+        task.didFinish()
+    }
 }

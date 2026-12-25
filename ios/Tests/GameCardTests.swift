@@ -56,6 +56,39 @@ struct GameCardTests {
         try await waitUntil { shown == nil }
     }
 
+    @Test func readingNewPicturesMovesTheCardOn() async throws {
+        let card = GameCardController(file: file)
+        try await card.pin(try sampleGame().at(ply: 0))
+        card.onRefresh = {
+            try? await self.waitUntil { self.shown?.note == "Đang đọc ảnh…" }
+            await card.update(try! sampleGame())
+            return .read
+        }
+        await card.refresh()
+        try await waitUntil { shown?.ply == 1 && shown?.note == nil }
+        #expect(shown?.position.best == "1... e5")
+
+        card.onRefresh = { .none }
+        await card.refresh()
+        try await waitUntil { shown?.note == "Chưa có ảnh mới" }
+        #expect(shown?.ply == 1)
+
+        await card.update(try sampleGame().at(ply: 0))
+        try await waitUntil { shown?.ply == 0 && shown?.note == nil }
+        await card.unpin()
+        try await waitUntil { shown == nil }
+    }
+
+    @Test func givesUpWhenReadingTakesTooLong() async {
+        let slow = await SiteController.within(.milliseconds(50)) {
+            try? await Task.sleep(for: .seconds(2))
+            return .read
+        }
+        #expect(slow == .failed)
+        let quick = await SiteController.within(.seconds(2)) { .read }
+        #expect(quick == .read)
+    }
+
     @Test func ignoresUpdatesWhenNothingIsPinned() async throws {
         let card = GameCardController(file: file)
         await card.update(try sampleGame())

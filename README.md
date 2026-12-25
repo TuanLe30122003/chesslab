@@ -64,6 +64,23 @@ Trong Phân tích và Nghiên cứu, mở Cài đặt engine và chọn "Sức c
 
 Bàn cờ đứng yên, các tab nằm trong tấm bên dưới và cuộn riêng. Kéo tấm lên (hoặc chạm tay nắm) thì bàn cờ thu nhỏ để đọc được nhiều hơn, kéo xuống thì trở lại. Xoay ngang thì bàn cờ nằm bên trái, tab bên phải. Để vẽ mũi tên hoặc tô ô bằng ngón tay, mở tab Ghi chú và bật Vẽ.
 
+## Đọc bàn cờ từ ảnh chụp màn hình
+
+Chụp màn hình một bàn cờ 2D (Chess.com, Lichess, video, sách điện tử), ChessLab dựng lại thế cờ, ghi các nước vừa đi và phân tích ngay. Việc đọc ảnh chạy trên máy của bạn, ảnh không gửi đi đâu.
+
+- **App iPhone:** chụp màn hình trong lúc chơi rồi mở ChessLab. App tự tìm ảnh chụp màn hình mới có bàn cờ, theo đúng thứ tự chụp. Lần đầu iOS hỏi quyền xem ảnh, chọn "Cho phép truy cập đầy đủ" để app thấy được ảnh mới. App chỉ xem ảnh chụp màn hình, tối đa 20 ảnh trong 6 giờ gần nhất, và bỏ qua ảnh chụp chính ChessLab khi đang mở.
+- **Trên web:** dán ảnh (⌘V) ở bất kỳ trang nào, hoặc mở Nhập rồi bấm "Đọc từ ảnh".
+- **Phím tắt (iOS 26 trở lên):** hành động "Đọc bàn cờ từ ảnh" nhận một ảnh và mở thế cờ. Nếu đang ghim ván ở Phân tích thì hành động này chỉ cập nhật thẻ, không mở app. Trên iOS 27 có thể gắn vào mục tự động hóa khi ảnh chụp màn hình được lưu.
+
+Nước đi được suy ra bằng cách tìm chuỗi nước hợp lệ ngắn nhất từ ván đang mở (hoặc từ thế ban đầu, hoặc từ sách khai cuộc) tới thế cờ trong ảnh. Chụp sau mỗi lượt thì ván được ghi đủ. Hai ảnh cách nhau từ 4 nước trở lên thì thế cờ vẫn đúng nhưng thứ tự nước có thể khác, và cách quá xa thì app mở riêng thế cờ đó. Khi đó lượt đi lấy từ nước chiếu hoặc hai ô tô màu, không có thì app hỏi, còn quyền nhập thành được coi là còn nếu vua và xe đứng ở ô ban đầu. Ô nào đọc chưa chắc sẽ được tô xanh để bạn sửa. Ảnh chụp bàn cờ thật không được hỗ trợ.
+
+Mạng nhận dạng quân (`src/lib/vision/pieces.json`, 85 KB) được huấn luyện từ hình quân của react-chessboard, Lucide và ba font hệ thống của macOS. Huấn luyện lại mất khoảng 7 phút, cần Python có numpy và Pillow:
+
+```bash
+node scripts/vision/render-pieces.mjs /tmp/chess-pieces
+python3 scripts/vision/train.py /tmp/chess-pieces --output src/lib/vision/pieces.json
+```
+
 ## Ghim ván cờ trên điện thoại
 
 Nút "Ghim ván cờ" ở Phân tích và Nghiên cứu (chỉ hiện trên máy cảm ứng) đưa ván cờ lên thẻ đang phát của hệ thống. Trên iPhone, thẻ nằm ở Trung tâm thông báo, Trung tâm điều khiển, màn hình khóa và Dynamic Island.
@@ -77,7 +94,9 @@ Mã nằm ở `src/lib/live-card` và [live-card-button.tsx](src/components/work
 
 ## App iOS
 
-[ios/ChessLab.xcodeproj](ios/ChessLab.xcodeproj) là app iPhone (iOS 17 trở lên) mang sẵn bản tĩnh của trang web, nên chạy được khi không có mạng. "Ghim ván cờ" trong app tạo một Live Activity: bàn cờ, thanh đánh giá, nước vừa đi, khai cuộc và nút lùi, tiến trên màn hình khóa, Trung tâm thông báo và Dynamic Island. Bấm nút trên thẻ thì bàn cờ trong app đi theo, kể cả khi app đã tắt.
+[ios/ChessLab.xcodeproj](ios/ChessLab.xcodeproj) là app iPhone (iOS 17 trở lên) mang sẵn bản tĩnh của trang web, nên chạy được khi không có mạng. "Ghim ván cờ" trong app tạo một Live Activity: bàn cờ, thanh đánh giá, nước vừa đi, nước tốt nhất tiếp theo (kèm mũi tên), khai cuộc và nút lùi, tiến trên màn hình khóa, Trung tâm thông báo và Dynamic Island. Bấm nút trên thẻ thì bàn cờ trong app đi theo, kể cả khi app đã tắt.
+
+Thẻ của ván ở Phân tích có thêm nút ↻: app chạy trong nền, đọc các ảnh chụp màn hình mới, ghi nước đi rồi cập nhật thẻ mà không cần mở app. iOS không cho app tự chạy khi có ảnh mới, nên phải bấm nút, hoặc gắn hành động "Đọc bàn cờ từ ảnh" vào mục tự động hóa của Phím tắt. Rời app khi đang đọc ảnh hay phân tích dở thì app làm nốt trong nền rồi mới cập nhật thẻ.
 
 ### Cài lên iPhone
 
@@ -94,14 +113,14 @@ Apple ID miễn phí ký được app trong 7 ngày, hết hạn thì bấm Run 
 
 - Engine chạy một luồng bằng Stockfish Lite, vì trang mở trong app không có `SharedArrayBuffer`. Hai bản đa luồng không được đóng gói.
 - Nghiên cứu và Repertoire nằm trong app, không chung với Safari hay bản cài từ Safari.
-- iOS tự kết thúc Live Activity sau khoảng 8 giờ.
+- iOS tự kết thúc Live Activity sau khoảng 8 giờ, và khi cài lại app. Khi đó cần ghim lại.
 - Trang web đổi thì chạy lại `npm run build:pages` và cài lại app.
 
 ### Cấu trúc
 
 - `ios/App`: vỏ app. [SiteHandler.swift](ios/App/SiteHandler.swift) phục vụ file trong app qua `chesslab://`, [CardBridge.swift](ios/App/CardBridge.swift) nhận tin từ trang web.
 - `ios/Card`: giao diện Live Activity. `ios/Shared`: ván đang ghim và phần điều khiển thẻ.
-- [native-app.ts](src/lib/native-app.ts), [native-card-button.tsx](src/components/workbench/native-card-button.tsx): phía trang web.
+- [native-app.ts](src/lib/native-app.ts), [native-card-button.tsx](src/components/workbench/native-card-button.tsx): phía trang web. [catch-up.ts](src/lib/catch-up.ts): việc app gọi khi chạy trong nền.
 
 ## Phím tắt trên bàn cờ
 

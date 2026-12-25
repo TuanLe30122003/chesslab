@@ -1,4 +1,5 @@
 import type { PinnedGame } from "./live-card/pinned-game";
+import { asset } from "./site";
 
 export interface CardState {
   pinned: boolean;
@@ -22,6 +23,7 @@ interface AppWindow extends Window {
 }
 
 const CARD_EVENT = "chesslab-card";
+const PICTURE_EVENT = "chesslab-picture";
 
 const appBridge = () =>
   (window as AppWindow).webkit?.messageHandlers?.chesslab;
@@ -39,6 +41,17 @@ export function haptic(strength: Knock) {
   appBridge()
     ?.postMessage(JSON.stringify({ type: "haptic", strength }))
     .catch(() => undefined);
+}
+
+export async function takePicture(): Promise<Blob | null> {
+  if (!isNativeApp()) return null;
+  const response = await fetch(asset("/__picture"), { cache: "no-store" });
+  return response.status === 200 ? response.blob() : null;
+}
+
+export function onPicture(listener: () => void) {
+  window.addEventListener(PICTURE_EVENT, listener);
+  return () => window.removeEventListener(PICTURE_EVENT, listener);
 }
 
 export function onCardChange(listener: (state: CardState) => void) {

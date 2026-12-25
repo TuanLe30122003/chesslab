@@ -31,7 +31,7 @@ struct GameCard: Widget {
                         BoardView(position: game.position, flipped: game.flipped)
                             .frame(width: 84, height: 84)
                         VStack(alignment: .leading, spacing: 4) {
-                            GameText(position: game.position)
+                            GameText(game: game)
                             Spacer(minLength: 0)
                             StepControls(game: game)
                         }
@@ -73,7 +73,7 @@ struct LockScreenCard: View {
                     Spacer(minLength: 0)
                     ScoreBadge(position: game.position)
                 }
-                GameText(position: game.position)
+                GameText(game: game)
                 Spacer(minLength: 0)
                 StepControls(game: game)
             }
@@ -85,18 +85,32 @@ struct LockScreenCard: View {
 }
 
 struct GameText: View {
-    var position: PinnedPosition
+    var game: GameState
+
+    private var detail: String {
+        if let note = game.note { return note }
+        return game.position.moves.isEmpty ? "Chưa có nước nào" : game.position.moves
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            if !position.opening.isEmpty {
-                Text(position.opening)
+            if let best = game.position.best {
+                Text("Tốt nhất \(Text(best).bold())")
+                    .font(.subheadline)
+                    .foregroundStyle(Color.bestMove)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            if !game.position.opening.isEmpty {
+                Text(game.position.opening)
                     .foregroundStyle(Color.leaf)
                     .lineLimit(1)
             }
-            Text(position.moves.isEmpty ? "Chưa có nước nào" : position.moves)
+            Text(detail)
                 .foregroundStyle(.secondary)
-                .lineLimit(2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .truncationMode(game.note == nil ? .head : .tail)
         }
         .font(.caption)
     }
@@ -106,7 +120,7 @@ struct StepControls: View {
     var game: GameState
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 6) {
             StepButton(offset: -1, icon: "chevron.left", label: "Lùi một nước", enabled: game.ply > 0)
             Text("\(game.ply)/\(game.lastPly)")
                 .font(.caption.monospacedDigit())
@@ -119,6 +133,13 @@ struct StepControls: View {
                 label: "Tiến một nước",
                 enabled: game.ply < game.lastPly
             )
+            if game.takesPictures {
+                Button(intent: RefreshIntent()) {
+                    CapsuleIcon(name: "arrow.clockwise", enabled: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Đọc ảnh chụp màn hình mới")
+            }
         }
     }
 }
@@ -131,15 +152,24 @@ struct StepButton: View {
 
     var body: some View {
         Button(intent: StepIntent(offset: offset)) {
-            Image(systemName: icon)
-                .font(.body.weight(.semibold))
-                .frame(width: 48, height: 34)
-                .background(.white.opacity(enabled ? 0.16 : 0.06), in: .capsule)
-                .foregroundStyle(.white.opacity(enabled ? 1 : 0.35))
+            CapsuleIcon(name: icon, enabled: enabled)
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
         .accessibilityLabel(label)
+    }
+}
+
+struct CapsuleIcon: View {
+    var name: String
+    var enabled: Bool
+
+    var body: some View {
+        Image(systemName: name)
+            .font(.body.weight(.semibold))
+            .frame(width: 44, height: 34)
+            .background(.white.opacity(enabled ? 0.16 : 0.06), in: .capsule)
+            .foregroundStyle(.white.opacity(enabled ? 1 : 0.35))
     }
 }
 

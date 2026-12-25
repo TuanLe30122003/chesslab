@@ -77,8 +77,10 @@ const tellSite = (page: Page, pinned: boolean, ply: number | null) =>
 test("the app's card follows the board and the board follows the card", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: "Ghim ván cờ" }).click();
-  await expect(page.getByText("Đã ghim ván cờ")).toBeVisible();
+  await Promise.all([
+    expect(page.getByText("Đã ghim ván cờ")).toBeVisible(),
+    page.getByRole("button", { name: "Ghim ván cờ" }).click(),
+  ]);
   await expect(page.locator("iframe")).toHaveCount(0);
   await clickMove(page, "e2", "e4");
   await clickMove(page, "c7", "c5");

@@ -16,7 +16,8 @@ private let message = """
       },
       {
         "move": "1. e4", "score": "+0.26", "moves": "1. e4", "board": "8/8/8/8/4P3/8/8/8",
-        "white": 0.52, "from": "e2", "to": "e4", "opening": "B00 King's Pawn Game"
+        "white": 0.52, "from": "e2", "to": "e4", "opening": "B00 King's Pawn Game",
+        "best": "1... e5", "bestFrom": "e7", "bestTo": "e5"
       }
     ]
   }
@@ -34,6 +35,9 @@ struct PinnedGameTests {
         #expect(game.lastPly == 1)
         #expect(game.positions[0].white == nil)
         #expect(game.positions[1].to == "e4")
+        #expect(game.positions[0].best == nil)
+        #expect(game.positions[1].best == "1... e5")
+        #expect(!game.takesPictures)
     }
 
     @Test func readsAHapticMessage() throws {

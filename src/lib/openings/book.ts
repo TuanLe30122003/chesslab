@@ -104,6 +104,22 @@ export class OpeningBook {
     return index === undefined ? [] : (this.passing.get(index) ?? []);
   }
 
+  linesTo(placement: string): string[] {
+    const lines = new Set<string>();
+    for (const [key, index] of this.indexByKey) {
+      if (!key.startsWith(`${placement} `)) continue;
+      for (const { path, sans } of this.passing.get(index) ?? []) {
+        lines.add(
+          sans
+            .split(" ")
+            .slice(0, path.indexOf(index) + 1)
+            .join(" "),
+        );
+      }
+    }
+    return [...lines];
+  }
+
   continuations(fen: string): Continuation[] {
     const fromStart = this.isStart(fen);
     const index = this.indexOf(fen);

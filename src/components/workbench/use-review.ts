@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useBook } from "@/hooks/use-book";
 import type { TreeNode } from "@/lib/analysis/tree";
 import { positionKey } from "@/lib/chess/position";
-import type { PositionEval } from "@/lib/engine/evaluation";
+import type { EvalLine, PositionEval } from "@/lib/engine/evaluation";
 import { judgeMove, type Judgement, type Score } from "@/lib/engine/score";
 import { useEngineStore, type EngineState } from "@/lib/engine/store";
 import type { OpeningBook } from "@/lib/openings/book";
@@ -62,20 +62,20 @@ export function useReview(nodeId: string): Review | null {
   }, [after, before, book, node, parentFen]);
 }
 
-export function bestScore(
+export function bestLine(
   { evaluations, live }: Pick<EngineState, "evaluations" | "live">,
   key: string,
-): Score | null {
+): EvalLine | null {
   const stored = evaluations[key];
   if (live?.key === key && live.depth >= (stored?.depth ?? 0)) {
-    return live.lines[0].score;
+    return live.lines[0];
   }
-  return stored?.lines[0].score ?? null;
+  return stored?.lines[0] ?? null;
 }
 
 export function useCurrentScore(): Score | null {
   const key = useWorkbench((state) =>
     positionKey(state.tree.nodes[state.current].fen),
   );
-  return useEngineStore((state) => bestScore(state, key));
+  return useEngineStore((state) => bestLine(state, key)?.score ?? null);
 }

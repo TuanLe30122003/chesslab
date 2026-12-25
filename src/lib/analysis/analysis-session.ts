@@ -1,5 +1,5 @@
 import { lineFromSans } from "../chess/notation";
-import { validateFen } from "../chess/position";
+import { START_FEN, validateFen } from "../chess/position";
 import { parsePgn, writePgn } from "./pgn";
 import { createTree, mainline } from "./tree";
 import { createWorkbenchStore } from "./workbench-store";
@@ -10,6 +10,9 @@ const SAVE_DELAY = 500;
 export const analysisStore = createWorkbenchStore();
 
 let restored = false;
+let saveWaiting: () => void = () => undefined;
+
+export const saveAnalysisNow = () => saveWaiting();
 
 export function restoreAnalysis() {
   if (restored) return;
@@ -39,7 +42,8 @@ export function startAnalysisSession() {
   const save = () => {
     timer = null;
     const { tree, orientation } = analysisStore.getState();
-    if (tree.nodes[tree.root].children.length === 0) {
+    const root = tree.nodes[tree.root];
+    if (root.children.length === 0 && root.fen === START_FEN) {
       localStorage.removeItem(STORAGE_KEY);
       return;
     }
@@ -66,6 +70,8 @@ export function startAnalysisSession() {
   const onHide = () => {
     if (document.visibilityState === "hidden") flush();
   };
+  save();
+  saveWaiting = flush;
   document.addEventListener("visibilitychange", onHide);
   window.addEventListener("pagehide", flush);
   return () => {
@@ -73,6 +79,7 @@ export function startAnalysisSession() {
     document.removeEventListener("visibilitychange", onHide);
     window.removeEventListener("pagehide", flush);
     flush();
+    if (saveWaiting === flush) saveWaiting = () => undefined;
   };
 }
 

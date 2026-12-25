@@ -9,6 +9,9 @@ struct PinnedPosition: Codable, Hashable, Sendable {
     var white: Double?
     var from: String?
     var to: String?
+    var best: String?
+    var bestFrom: String?
+    var bestTo: String?
 }
 
 struct PinnedGame: Codable, Hashable, Sendable {
@@ -18,6 +21,7 @@ struct PinnedGame: Codable, Hashable, Sendable {
     var positions: [PinnedPosition]
 
     var lastPly: Int { positions.count - 1 }
+    var takesPictures: Bool { page.hasPrefix("/analysis") }
 
     func at(ply wanted: Int) -> PinnedGame {
         var game = self

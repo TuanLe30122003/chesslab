@@ -95,8 +95,11 @@ for (const { name, width, height, inset } of SCREENS) {
 
       for (const label of tabs) {
         await page.getByRole("tab", { name: label }).tap();
-        const panel = page.getByRole("tabpanel");
+        const panel = page.getByRole("tabpanel", { name: label, exact: true });
         await expect(panel).toBeVisible();
+        if (label === "Chiến lược") {
+          await expect(panel.getByRole("tabpanel")).toBeVisible();
+        }
         const last = await panel.evaluate((element) => {
           for (const part of [element, ...element.querySelectorAll("*")]) {
             if (part.scrollHeight > part.clientHeight + 1) {

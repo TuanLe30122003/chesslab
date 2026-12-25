@@ -33,7 +33,11 @@ describe("pinned game", () => {
       page: "/analysis",
       state: store.getState(),
       evaluations: {},
-      currentScore: { type: "cp", value: 30 },
+      currentLine: {
+        score: { type: "cp", value: 30 },
+        depth: 20,
+        pv: ["c7c5", "g1f3"],
+      },
       book: readBook(),
     });
     expect(game).toMatchObject({ page: "/analysis", flipped: false, ply: 1 });
@@ -62,6 +66,56 @@ describe("pinned game", () => {
       moves: "1. e4 c5 2. Nf3",
       opening: "B27 Sicilian Defense",
     });
+    expect(game.positions.map(({ best }) => best)).toEqual([
+      null,
+      "1... c5",
+      null,
+      null,
+    ]);
+  });
+
+  it("names the best next move of every analysed position", () => {
+    const store = play("e2e4", "e7e5", "d1h5", "e8e7", "h5e5");
+    store.getState().goToPly(1);
+    const keys = keysOf(store);
+    const { positions } = pinnedGame({
+      page: "/analysis",
+      state: store.getState(),
+      evaluations: {
+        [keys[1]]: evaluation(20, "e7e5"),
+        [keys[2]]: evaluation(30, "g1f3"),
+        [keys[3]]: evaluation(-40, "b8c6"),
+        [keys[5]]: {
+          lines: [
+            {
+              score: { type: "mate", value: 0, winner: "white" },
+              depth: 999,
+              pv: [],
+            },
+          ],
+          best: null,
+          depth: 999,
+          multipv: 999,
+          source: "rule",
+        },
+      },
+      currentLine: {
+        score: { type: "cp", value: 25 },
+        depth: 20,
+        pv: ["c7c5"],
+      },
+      book: null,
+    });
+    expect(positions.map(({ best }) => best)).toEqual([
+      null,
+      "1... c5",
+      "2. Nf3",
+      "2... Nc6",
+      null,
+      null,
+    ]);
+    expect(positions[2]).toMatchObject({ bestFrom: "g1", bestTo: "f3" });
+    expect(positions[5]).toMatchObject({ bestFrom: null, bestTo: null });
   });
 
   it("marks a mistake and fills the bar from White's side", () => {
@@ -74,7 +128,7 @@ describe("pinned game", () => {
         [keys[3]]: evaluation(-40, "b8c6"),
         [keys[4]]: evaluation(9000, "h5e5"),
       },
-      currentScore: null,
+      currentLine: null,
       book: null,
     });
     expect(positions[4].move).toBe("2... Ke7??");
@@ -90,7 +144,7 @@ describe("pinned game", () => {
       page: "/analysis",
       state: store.getState(),
       evaluations: {},
-      currentScore: null,
+      currentLine: null,
       book: null,
     });
     expect(flipped).toBe(true);

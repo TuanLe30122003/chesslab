@@ -3,6 +3,7 @@ import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import { AppShell } from "@/components/app-shell";
 import { PieceSprite } from "@/components/board/piece-sprite";
 import { OfflineWorker } from "@/components/offline/offline-worker";
+import { PictureInbox } from "@/components/workbench/picture-inbox";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider>
           <TooltipProvider delayDuration={300}>
             <AppShell>{children}</AppShell>
+            <PictureInbox />
             <Toaster
               position="bottom-right"
               mobileOffset={{ bottom: "calc(var(--nav-height) + 0.5rem)" }}
