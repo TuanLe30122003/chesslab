@@ -106,7 +106,9 @@ export function useSheet() {
   };
 
   const startDrag = (event: ReactPointerEvent<HTMLElement>) => {
-    const control = (event.target as HTMLElement).closest(INTERACTIVE);
+    const target = event.target as HTMLElement;
+    if (!event.currentTarget.contains(target)) return;
+    const control = target.closest(INTERACTIVE);
     if (control && !control.hasAttribute("data-sheet-handle")) return;
     if (!board.current || event.button !== 0 || drag.current) return;
     const height = board.current.offsetHeight;

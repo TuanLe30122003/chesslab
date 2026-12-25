@@ -8,7 +8,9 @@ const SCREENS = [
   { name: "iPhone SE", width: 375, height: 667, inset: 0 },
   { name: "iPhone 17 Pro", width: 402, height: 812, inset: 34 },
   { name: "iPhone Pro Max", width: 428, height: 879, inset: 34 },
-  { name: "xoay ngang", width: 812, height: 381, inset: 21 },
+  { name: "iPhone SE xoay ngang", width: 667, height: 375, inset: 0 },
+  { name: "iPhone 17 Pro xoay ngang", width: 750, height: 402, inset: 21 },
+  { name: "iPhone Pro Max xoay ngang", width: 832, height: 381, inset: 21 },
 ];
 
 interface Point {
@@ -49,7 +51,7 @@ async function swipe(page: Page, from: Point, to: Point, steps = 10) {
 
 async function floor(page: Page, inset: number) {
   const { width, height } = page.viewportSize()!;
-  if (width >= 768) return height - inset;
+  if (width >= 768 || height <= 500) return height - inset;
   const nav = await page
     .getByRole("navigation", { name: "Điều hướng chính" })
     .boundingBox();
@@ -212,6 +214,10 @@ test("engine settings open as a sheet that a swipe closes", async ({
   page,
 }) => {
   await page.goto("./analysis?moves=e4+e5");
+  const stage = page.getByTestId("stage");
+  await page.getByRole("button", { name: "Đổi cỡ bàn cờ" }).tap();
+  await expect(stage).toHaveAttribute("data-raised", "true");
+  await page.waitForTimeout(350);
   await page.getByRole("button", { name: "Cài đặt engine" }).tap();
   const sheet = page.getByTestId("bottom-sheet");
   await sheet.getByRole("button", { name: "1600", exact: true }).tap();
@@ -223,6 +229,7 @@ test("engine settings open as a sheet that a swipe closes", async ({
   await page.waitForTimeout(250);
   await swipe(page, { x: 200, y: box.y + 12 }, { x: 200, y: box.y + 260 });
   await expect(sheet).toBeHidden();
+  await expect(stage).toHaveAttribute("data-raised", "true");
   await expect(page.getByTestId("level-pick")).toContainText("1600");
 });
 
@@ -275,12 +282,29 @@ test("the logo stays in the side navigation on a computer", async ({
   await context.close();
 });
 
+test("fields are large enough that iOS does not zoom into them", async ({
+  page,
+}) => {
+  const size = (label: RegExp) =>
+    page
+      .getByLabel(label)
+      .evaluate((field) => parseFloat(getComputedStyle(field).fontSize));
+  await page.goto("./analysis");
+  await page.getByRole("tab", { name: "Ghi chú" }).tap();
+  expect(await size(/Ghi chú cho nước đi/)).toBeGreaterThanOrEqual(16);
+  await page.goto("./openings");
+  expect(await size(/Tìm khai cuộc/)).toBeGreaterThanOrEqual(16);
+  await page.goto("./repertoire");
+  expect(await size(/Tìm trong repertoire/)).toBeGreaterThanOrEqual(16);
+});
+
 test("the markers slide to the chosen tab and section", async ({ page }) => {
   const under = (marker: string, active: string) =>
     page.evaluate(
       ([first, second]) => {
-        const mark = document.querySelector(first)!.getBoundingClientRect();
-        const item = document.querySelector(second)!.getBoundingClientRect();
+        const mark = document.querySelector(first)?.getBoundingClientRect();
+        const item = document.querySelector(second)?.getBoundingClientRect();
+        if (!mark || !item) return Number.MAX_SAFE_INTEGER;
         return Math.round(
           Math.max(
             Math.abs(mark.left - item.left),

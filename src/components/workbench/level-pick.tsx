@@ -82,10 +82,12 @@ export function LevelPick({ elo }: { elo: number }) {
         variant="ghost"
         size="sm"
         className="text-muted-foreground"
+        title="Chọn lại"
         disabled={!pick}
         onClick={pickAgain}
       >
-        <RefreshCw aria-hidden /> Chọn lại
+        <RefreshCw aria-hidden />
+        <span className="max-lg:sr-only">Chọn lại</span>
       </Button>
     </div>
   );

@@ -56,6 +56,14 @@ Thử bản tĩnh trên máy: `npm run build:pages` rồi `npm run preview:pages
 | Nghiên cứu | Cây nhiều nhánh, ghi chú, mũi tên, tự lưu |
 | Repertoire | Khai cuộc của bạn theo màu quân, tiến độ học, nước cần nhớ |
 
+## Chỉnh Stockfish theo Elo
+
+Trong Phân tích và Nghiên cứu, mở Cài đặt engine và chọn "Sức cờ" từ 1320 đến 3190, hoặc Tối đa (mặc định). Mũi tên tím trên bàn cờ là nước mà Stockfish chọn ở mức đó, "Chọn lại" cho một nước khác cùng mức. Điểm số, Top 5 và lời chấm luôn tính ở sức mạnh đầy đủ. Đây là Elo của Stockfish, không khớp hẳn với Chess.com hay Lichess.
+
+## Dùng trên điện thoại
+
+Bàn cờ đứng yên, các tab nằm trong tấm bên dưới và cuộn riêng. Kéo tấm lên (hoặc chạm tay nắm) thì bàn cờ thu nhỏ để đọc được nhiều hơn, kéo xuống thì trở lại. Xoay ngang thì bàn cờ nằm bên trái, tab bên phải. Để vẽ mũi tên hoặc tô ô bằng ngón tay, mở tab Ghi chú và bật Vẽ.
+
 ## Ghim ván cờ trên điện thoại
 
 Nút "Ghim ván cờ" ở Phân tích và Nghiên cứu (chỉ hiện trên máy cảm ứng) đưa ván cờ lên thẻ đang phát của hệ thống. Trên iPhone, thẻ nằm ở Trung tâm thông báo, Trung tâm điều khiển, màn hình khóa và Dynamic Island.

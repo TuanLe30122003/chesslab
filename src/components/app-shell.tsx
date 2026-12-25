@@ -44,7 +44,7 @@ function NavLinks({ pathname }: { pathname: string | null }) {
         transitionTypes={SECTION_CHANGE}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-0.5 text-[11px] leading-4 whitespace-nowrap text-muted-foreground outline-none transition-[color,background-color,scale] active:scale-94 hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring md:flex-none md:gap-1 md:px-2 md:py-2.5 md:short:gap-0.5 md:short:py-1.5 xl:flex-row xl:gap-3 xl:px-3 xl:text-sm",
+          "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-0.5 text-[11px] leading-4 whitespace-nowrap text-muted-foreground outline-none transition-[color,background-color,scale] active:scale-94 hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring md:flex-none md:gap-1 md:px-2 md:py-2.5 short:flex-none short:gap-0.5 short:px-2 short:py-1.5 xl:flex-row xl:gap-3 xl:px-3 xl:text-sm",
           active && "font-medium text-accent-foreground hover:bg-transparent",
         )}
       >
@@ -69,7 +69,7 @@ function ThemeToggle() {
       type="button"
       onClick={() => setTheme(resolvedTheme === "light" ? "dark" : "light")}
       aria-label="Đổi giao diện sáng hoặc tối"
-      className="hidden items-center justify-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring md:flex xl:justify-start"
+      className="hidden items-center justify-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring md:flex short:flex xl:justify-start"
     >
       <Sun className="hidden size-4 dark:block" aria-hidden />
       <Moon className="size-4 dark:hidden" aria-hidden />
@@ -82,7 +82,7 @@ function Logo() {
   return (
     <Link
       href="/"
-      className="hidden items-center gap-2.5 rounded-md px-2 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex md:short:hidden md:justify-center xl:justify-start xl:px-3"
+      className="hidden items-center gap-2.5 rounded-md px-2 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex short:hidden md:justify-center xl:justify-start xl:px-3"
     >
       <span
         aria-hidden
@@ -107,12 +107,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     highlight,
   );
   return (
-    <div className="flex min-h-dvh flex-col-reverse md:h-dvh md:flex-row">
+    <div className="flex min-h-dvh flex-col-reverse md:h-dvh md:flex-row short:h-dvh short:flex-row">
       <nav
         ref={list}
         style={{ viewTransitionName: "site-nav" }}
         aria-label="Điều hướng chính"
-        className="sticky bottom-0 z-40 flex h-(--nav-height) shrink-0 gap-1 border-t bg-sidebar p-1.5 pt-0.5 pr-[max(0.375rem,env(safe-area-inset-right))] pb-[max(0.25rem,env(safe-area-inset-bottom))] pl-[max(0.375rem,env(safe-area-inset-left))] md:relative md:h-auto md:w-24 md:flex-col md:border-t-0 md:border-r md:p-2 short:no-scrollbar md:short:overflow-y-auto md:short:pb-[max(0.5rem,env(safe-area-inset-bottom))] xl:w-52"
+        className="sticky bottom-0 z-40 flex h-(--nav-height) shrink-0 gap-1 border-t bg-sidebar p-1.5 pt-0.5 pr-[max(0.375rem,env(safe-area-inset-right))] pb-[max(0.25rem,env(safe-area-inset-bottom))] pl-[max(0.375rem,env(safe-area-inset-left))] md:relative md:h-auto md:w-24 md:flex-col md:border-t-0 md:border-r md:p-2 xl:w-52 short:no-scrollbar short:relative short:h-auto short:w-[calc(6rem+env(safe-area-inset-left))] short:flex-col short:overflow-y-auto short:border-t-0 short:border-r short:p-2 short:pb-[max(0.5rem,env(safe-area-inset-bottom))] short:pl-[max(0.5rem,env(safe-area-inset-left))]"
       >
         <span
           ref={marker}
@@ -123,14 +123,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Suspense fallback={<NavLinks pathname={null} />}>
           <ActiveNavLinks />
         </Suspense>
-        <div className="hidden flex-1 md:block" />
+        <div className="hidden flex-1 md:block short:block" />
         <ThemeToggle />
       </nav>
       <ViewTransition
         default="none"
         update={{ section: "page", default: "none" }}
       >
-        <main className="min-w-0 flex-1 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:min-h-0 md:pl-0 md:overflow-y-auto">
+        <main className="min-w-0 flex-1 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:min-h-0 md:pl-0 md:overflow-y-auto short:min-h-0 short:overflow-y-auto short:pl-0">
           {children}
         </main>
       </ViewTransition>

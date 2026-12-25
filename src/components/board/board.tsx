@@ -36,7 +36,7 @@ const DARK_SQUARE: CSSProperties = { backgroundColor: "var(--board-dark)" };
 const LIGHT_SQUARE: CSSProperties = { backgroundColor: "var(--board-light)" };
 const DARK_NOTATION: CSSProperties = { color: "var(--board-light)" };
 const LIGHT_NOTATION: CSSProperties = { color: "var(--board-dark)" };
-const NOTATION: CSSProperties = { fontSize: "clamp(9px, 1.7cqw, 13px)", fontWeight: 600 };
+const NOTATION: CSSProperties = { fontSize: "max(min(9px, 2.6cqw), min(1.7cqw, 13px))", fontWeight: 600 };
 const DROP_SQUARE: CSSProperties = {
   boxShadow: "inset 0 0 0 4px rgb(255 255 255 / 0.7)",
 };

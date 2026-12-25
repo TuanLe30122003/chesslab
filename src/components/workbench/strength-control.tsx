@@ -43,7 +43,7 @@ export function StrengthControl() {
         onValueChange={([value]) => setDraft(value)}
         onValueCommit={([value]) => commit(value)}
       />
-      <div className="flex gap-1" role="group" aria-label="Mức Elo">
+      <div className="flex gap-1 pointer-coarse:pt-2" role="group" aria-label="Mức Elo">
         {LEVELS.map((level) => (
           <button
             key={level.label}

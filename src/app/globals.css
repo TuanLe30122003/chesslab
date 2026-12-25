@@ -107,7 +107,8 @@
   --level: oklch(0.75 0.13 295);
 }
 
-@media (width >= 48rem) {
+@media (width >= 48rem),
+  (max-height: 500px) and (orientation: landscape) {
   :root {
     --nav-height: env(safe-area-inset-bottom, 0px);
   }
@@ -166,6 +167,23 @@ html:has(.stage-frame) {
 @utility thin-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
+}
+
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: max(1rem, 16px);
+  }
+
+  :is(button, a, [role="tab"]):focus-visible {
+    --tw-ring-shadow: 0 0 #0000;
+    outline-color: transparent;
+  }
+
+  [data-slot="tabs-trigger"]:focus-visible {
+    border-color: transparent;
+  }
 }
 
 ::view-transition {
