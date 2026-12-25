@@ -1,0 +1,203 @@
+"use client";
+
+import {
+  ChevronFirst,
+  ChevronLast,
+  ChevronLeft,
+  ChevronRight,
+  FlipVertical2,
+  Pause,
+  Play,
+  Redo2,
+  RotateCcw,
+  Undo2,
+} from "lucide-react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { Board } from "@/components/board/board";
+import { EvalBar } from "@/components/board/eval-bar";
+import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { positionKey } from "@/lib/chess/position";
+import { useEngineStore } from "@/lib/engine/store";
+import { cn } from "@/lib/utils";
+import { useWorkbench } from "./context";
+import { useCurrentScore } from "./use-review";
+
+export function ToolButton({
+  label,
+  children,
+  ...props
+}: { label: string; children: ReactNode } & ComponentProps<typeof Button>) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label={label} {...props}>
+          {children}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function BoardEvalBar() {
+  const score = useCurrentScore();
+  const enabled = useEngineStore((state) => state.enabled);
+  const orientation = useWorkbench((state) => state.orientation);
+  if (!enabled) return null;
+  return <EvalBar score={score} orientation={orientation} />;
+}
+
+function ConnectedBoard({ engine }: { engine: boolean }) {
+  const node = useWorkbench((state) => state.tree.nodes[state.current]);
+  const orientation = useWorkbench((state) => state.orientation);
+  const play = useWorkbench((state) => state.play);
+  const toggleArrow = useWorkbench((state) => state.toggleArrow);
+  const toggleSquare = useWorkbench((state) => state.toggleSquare);
+  const key = positionKey(node.fen);
+  const hint = useEngineStore((state) =>
+    engine && state.enabled ? (state.evaluations[key]?.best ?? null) : null,
+  );
+
+  return (
+    <Board
+      fen={node.fen}
+      orientation={orientation}
+      lastMove={node.move}
+      hint={hint}
+      arrows={node.arrows}
+      squares={node.squares}
+      onMove={play}
+      onToggleArrow={toggleArrow}
+      onToggleSquare={toggleSquare}
+    />
+  );
+}
+
+const AUTOPLAY_INTERVAL = 900;
+
+function AutoplayButton() {
+  const step = useWorkbench((state) => state.step);
+  const current = useWorkbench((state) => state.current);
+  const atEnd = useWorkbench((state) => state.current === state.leaf);
+  const [playing, setPlaying] = useState(false);
+  const active = playing && !atEnd;
+
+  useEffect(() => {
+    if (!active) return;
+    const timer = setTimeout(() => step(1), AUTOPLAY_INTERVAL);
+    return () => clearTimeout(timer);
+  }, [active, current, step]);
+
+  return (
+    <ToolButton
+      label={active ? "Dừng" : "Tự chạy các nước"}
+      onClick={() => setPlaying(!active)}
+      disabled={atEnd}
+    >
+      {active ? <Pause /> : <Play />}
+    </ToolButton>
+  );
+}
+
+function Controls() {
+  const step = useWorkbench((state) => state.step);
+  const first = useWorkbench((state) => state.first);
+  const last = useWorkbench((state) => state.last);
+  const flip = useWorkbench((state) => state.flip);
+  const undo = useWorkbench((state) => state.undo);
+  const redo = useWorkbench((state) => state.redo);
+  const reset = useWorkbench((state) => state.reset);
+  const atStart = useWorkbench((state) => state.current === state.tree.root);
+  const atEnd = useWorkbench((state) => state.current === state.leaf);
+  const canUndo = useWorkbench((state) => state.past.length > 0);
+  const canRedo = useWorkbench((state) => state.future.length > 0);
+
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <div className="flex">
+        <ToolButton label="Lật bàn cờ (F)" onClick={flip}>
+          <FlipVertical2 />
+        </ToolButton>
+        <ToolButton label="Đặt lại bàn cờ" onClick={reset}>
+          <RotateCcw />
+        </ToolButton>
+      </div>
+      <div className="flex">
+        <ToolButton label="Về đầu (Home)" onClick={first} disabled={atStart}>
+          <ChevronFirst />
+        </ToolButton>
+        <ToolButton
+          label="Lùi một nước (←)"
+          onClick={() => step(-1)}
+          disabled={atStart}
+        >
+          <ChevronLeft />
+        </ToolButton>
+        <ToolButton
+          label="Tiến một nước (→)"
+          onClick={() => step(1)}
+          disabled={atEnd}
+        >
+          <ChevronRight />
+        </ToolButton>
+        <AutoplayButton />
+        <ToolButton label="Đến cuối (End)" onClick={last} disabled={atEnd}>
+          <ChevronLast />
+        </ToolButton>
+      </div>
+      <div className="flex">
+        <ToolButton label="Hoàn tác (⌘Z)" onClick={undo} disabled={!canUndo}>
+          <Undo2 />
+        </ToolButton>
+        <ToolButton label="Làm lại (⇧⌘Z)" onClick={redo} disabled={!canRedo}>
+          <Redo2 />
+        </ToolButton>
+      </div>
+    </div>
+  );
+}
+
+export function BoardPane({
+  engine = true,
+  fit = true,
+  footer,
+}: {
+  engine?: boolean;
+  fit?: boolean;
+  footer?: ReactNode;
+}) {
+  const board = (
+    <div className="flex w-full flex-col gap-2">
+      <div className="flex gap-2">
+        {engine && <BoardEvalBar />}
+        <div className="min-w-0 flex-1">
+          <ConnectedBoard engine={engine} />
+        </div>
+      </div>
+      <Controls />
+      {footer}
+    </div>
+  );
+
+  if (!fit) return board;
+  return (
+    <div className="flex min-h-0 flex-1 justify-center lg:[container-type:size]">
+      <div
+        className={cn(
+          "w-full",
+          engine
+            ? "lg:w-[min(100cqw,calc(100cqh-1rem))]"
+            : "lg:w-[min(100cqw,calc(100cqh-2.75rem))]",
+          footer && "lg:w-[min(100cqw,calc(100cqh-6.75rem))]",
+        )}
+      >
+        {board}
+      </div>
+    </div>
+  );
+}

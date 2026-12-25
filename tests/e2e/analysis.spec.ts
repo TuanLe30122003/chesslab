@@ -1,0 +1,90 @@
+import { expect, test } from "@playwright/test";
+import { AFTER_E4, clickMove, drag, expectPlacement, shown, START } from "./helpers";
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/analysis");
+  await expect(shown(page, "board")).toBeVisible();
+});
+
+test("grades each move for both sides", async ({ page }) => {
+  await clickMove(page, "f2", "f3");
+  await clickMove(page, "e7", "e5");
+  await clickMove(page, "g2", "g4");
+  const feedback = shown(page, "move-feedback");
+  await expect(feedback).toHaveAttribute("data-verdict", "blunder");
+  await expect(feedback).toContainText("→");
+  const bar = await page.getByRole("meter").boundingBox();
+  const boardBox = await shown(page, "board").boundingBox();
+  expect(Math.abs((bar?.height ?? 0) - (boardBox?.height ?? 1))).toBeLessThan(2);
+  await clickMove(page, "a7", "a6");
+  await expect(feedback).toContainText("a6");
+  await expect(feedback).toHaveAttribute("data-verdict", /mistake|blunder/);
+  await expect(feedback).toContainText("Tốt nhất là Qh4#");
+});
+
+test("a new variation keeps the old one", async ({ page }) => {
+  await drag(page, "e2", "e4");
+  await clickMove(page, "e7", "e5");
+  await page.keyboard.press("ArrowLeft");
+  await clickMove(page, "c7", "c5");
+  const tree = shown(page, "move-tree");
+  await expect(tree).toContainText("e5");
+  await expect(tree).toContainText("c5");
+  await expect(page.getByText("Đang ở nhánh phụ")).toBeVisible();
+  await page.keyboard.press("m");
+  await expectPlacement(page, AFTER_E4);
+  await page.getByRole("button", { name: /Hoàn tác/ }).click();
+  await expect(tree).not.toContainText("c5");
+  await page.getByRole("button", { name: /Làm lại/ }).click();
+  await expect(tree).toContainText("c5");
+});
+
+test("rejects illegal moves", async ({ page }) => {
+  await drag(page, "e2", "e5");
+  await expectPlacement(page, START);
+});
+
+test("imports a position and promotes to a chosen piece", async ({ page }) => {
+  await page.getByRole("button", { name: "Nhập" }).click();
+  await page.getByLabel("FEN, PGN hoặc nước đi").fill("8/P6k/8/8/8/8/7K/8 w - - 0 1");
+  await page.getByRole("button", { name: "Nhập vào bàn cờ" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expectPlacement(page, "8/P6k/8/8/8/8/7K/8");
+  await clickMove(page, "a7", "a8");
+  await page
+    .getByLabel("Chọn quân phong cấp")
+    .getByRole("button", { name: "Mã" })
+    .click();
+  await expectPlacement(page, "N7/7k/8/8/8/8/7K/8");
+});
+
+test("round-trips PGN with variations and comments", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const pgn = "1. e4 e5 (1... c5 {Sicilia} 2. Nf3) 2. Nf3 Nc6 *";
+  await page.getByRole("button", { name: "Nhập" }).click();
+  await page.getByLabel("FEN, PGN hoặc nước đi").fill(pgn);
+  await page.getByRole("button", { name: "Nhập vào bàn cờ" }).click();
+  await expect(shown(page, "move-tree")).toContainText("Sicilia");
+  await page.getByRole("button", { name: "Xuất" }).click();
+  await page.getByRole("menuitem", { name: "Sao chép PGN" }).click();
+  await expect(page.getByText("Đã sao chép PGN")).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("(1... c5 { Sicilia } 2. Nf3)");
+});
+
+test("keeps the analysis after a reload", async ({ page }) => {
+  await clickMove(page, "e2", "e4");
+  await expectPlacement(page, AFTER_E4);
+  await page.waitForTimeout(700);
+  await page.reload();
+  await expectPlacement(page, AFTER_E4);
+});
+
+test("the engine can be switched off", async ({ page }) => {
+  await expect(page.getByText(/Độ sâu \d+\/\d+/)).toBeVisible();
+  await page.getByLabel("Bật Stockfish").click();
+  await expect(page.getByText(/Độ sâu \d+\/\d+/)).toBeHidden();
+});

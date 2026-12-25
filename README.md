@@ -1,0 +1,76 @@
+# ChessLab
+
+Bàn làm việc cá nhân để học khai cuộc và phân tích thế cờ, chạy hoàn toàn trên máy của bạn.
+
+## Chạy lần đầu
+
+Cần Node.js 22 trở lên và PostgreSQL (Postgres.app hoặc Homebrew).
+
+```bash
+cp .env.example .env
+npm install
+npm run db:up
+npm run dev
+```
+
+Mở http://localhost:3000.
+
+`npm run db:up` tạo một cụm PostgreSQL riêng trong thư mục `.postgres/` ở cổng 5463, không đụng tới PostgreSQL khác trên máy. Nếu thích dùng Docker, chạy `docker compose up -d` rồi `npx prisma migrate deploy`.
+
+Khi cơ sở dữ liệu tắt, bàn cờ, engine và tra cứu khai cuộc vẫn chạy. Chỉ Nghiên cứu, Repertoire và bộ nhớ đệm phân tích cần cơ sở dữ liệu.
+
+## Các trang
+
+| Trang | Dùng để |
+| --- | --- |
+| Tổng quan | Gõ nước đi để tìm nhanh, mở lại việc đang làm |
+| Khai cuộc | Tìm theo tên (Anh hoặc Việt), ECO, nước đi, FEN, PGN; duyệt cây khai cuộc |
+| Chi tiết khai cuộc | Mục tiêu khai cuộc, kế hoạch trung cuộc cho từng bên, hướng dẫn tàn cuộc |
+| Phân tích | Đi cho cả hai bên, Stockfish chấm từng nước |
+| Nghiên cứu | Cây nhiều nhánh, ghi chú, mũi tên, tự lưu |
+| Repertoire | Khai cuộc của bạn theo màu quân, tiến độ học, nước cần nhớ |
+
+## Phím tắt trên bàn cờ
+
+| Phím | Tác dụng |
+| --- | --- |
+| ← → | Lùi, tiến một nước |
+| ↑ ↓ | Chuyển giữa các nhánh cùng cấp |
+| Home, End | Về đầu, đến cuối |
+| F | Lật bàn |
+| M | Về biến thể chính |
+| ⌘Z, ⇧⌘Z | Hoàn tác, làm lại |
+| Kéo chuột phải | Vẽ mũi tên (giữ Shift, Alt để đổi màu) |
+| Bấm chuột phải | Tô ô |
+
+## Lệnh
+
+| Lệnh | Việc |
+| --- | --- |
+| `npm run dev` | Chạy khi phát triển |
+| `npm run build` rồi `npm start` | Chạy bản tối ưu, mượt hơn |
+| `npm test` | Unit test |
+| `npm run test:e2e` | Test trên Chrome, cần `npm run build` và `npm run db:up` trước; dùng cơ sở dữ liệu riêng `chesslab_test` |
+| `npm run typecheck`, `npm run lint` | Kiểm tra mã |
+| `npm run db:up`, `db:down`, `db:status` | Bật, tắt, xem trạng thái PostgreSQL |
+| `npm run db:migrate` | Tạo migration sau khi sửa schema |
+| `npm run openings:build` | Tạo lại `public/data/openings.json` |
+
+## Cách chấm nước đi
+
+Điểm engine được đổi sang cơ hội thắng theo đường cong của Lichess, rồi so trước và sau nước đi, tính theo bên vừa đi. Mất từ 0,1 là thiếu chính xác, 0,2 là sai lầm, 0,3 là sai lầm nghiêm trọng (thang từ -1 đến 1). Vì vậy mất một tốt khi thế cân bằng bị trừ nặng hơn khi đã thắng rõ.
+
+## Kiến trúc
+
+- `src/lib/chess`, `src/lib/analysis`: luật chơi, cây biến thể, PGN. Không phụ thuộc React.
+- `src/lib/engine`: một Web Worker Stockfish duy nhất và bộ lập lịch. Đổi thế cờ thì việc cũ bị dừng; kết quả được nhớ theo thế cờ ở bộ nhớ và PostgreSQL.
+- `src/lib/openings`, `src/data/guides`: dữ liệu khai cuộc và nội dung chiến lược.
+- `src/server`, `src/app/api`, `prisma`: lưu trữ.
+
+Dữ liệu khai cuộc là file tĩnh, không nằm trong PostgreSQL: nó không đổi, nhỏ (136 KB nén) và cần tra tức thì khi gõ. Cơ sở dữ liệu chỉ giữ thứ bạn tạo ra. Mỗi thế cờ được nhận diện bằng 4 trường đầu của FEN, nên cùng một thế đến từ hai thứ tự nước đi khác nhau vẫn dùng chung kết quả phân tích.
+
+## Nguồn và giấy phép
+
+- Tên khai cuộc và ECO: bộ dữ liệu [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0), lấy qua gói `chess-openings-graph` (MIT). Bộ này không có số ván hay tỷ lệ thắng, nên ứng dụng ghi rõ là chưa có thống kê.
+- Engine: [Stockfish](https://github.com/nmrugg/stockfish.js), GPL-3.0. Nếu phân phối ứng dụng cho người khác, bạn cần tuân theo giấy phép này.
+- Nội dung chiến lược được biên soạn cho dự án từ lý thuyết khai cuộc phổ thông, chưa trích dẫn từng nguồn.

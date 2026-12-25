@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Side {
+  WHITE
+  BLACK
+}
+
+enum EntryKind {
+  LINE
+  POSITION
+}
+
+model Position {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  createdAt DateTime @default(now())
+
+  analyses EngineAnalysis[]
+  nodes    StudyNode[]
+  entries  RepertoireEntry[]
+}
+
+model EngineAnalysis {
+  id         Int      @id @default(autoincrement())
+  positionId Int
+  engine     String
+  multipv    Int
+  depth      Int
+  best       String?
+  lines      Json
+  updatedAt  DateTime @updatedAt
+
+  position Position @relation(fields: [positionId], references: [id], onDelete: Cascade)
+
+  @@unique([positionId, engine, multipv])
+}
+
+model Study {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @default("")
+  startFen    String
+  orientation Side     @default(WHITE)
+  cursor      String   @default("0")
+  nextKey     Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  nodes      StudyNode[]
+  variations StudyVariation[]
+
+  @@index([updatedAt])
+}
+
+model StudyNode {
+  id         Int     @id @default(autoincrement())
+  studyId    String
+  key        String
+  parentKey  String?
+  order      Int
+  uci        String?
+  positionId Int
+
+  study      Study           @relation(fields: [studyId], references: [id], onDelete: Cascade)
+  position   Position        @relation(fields: [positionId], references: [id])
+  annotation MoveAnnotation?
+
+  @@unique([studyId, key])
+  @@index([positionId])
+}
+
+model MoveAnnotation {
+  id      Int     @id @default(autoincrement())
+  nodeId  Int     @unique
+  comment String  @default("")
+  glyph   String?
+  arrows  Json    @default("[]")
+  squares Json    @default("{}")
+
+  node StudyNode @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+}
+
+model StudyVariation {
+  id        Int      @id @default(autoincrement())
+  studyId   String
+  name      String
+  nodeKey   String
+  createdAt DateTime @default(now())
+
+  study Study @relation(fields: [studyId], references: [id], onDelete: Cascade)
+
+  @@index([studyId])
+}
+
+model Repertoire {
+  id          String   @id @default(cuid())
+  name        String
+  side        Side
+  description String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  groups  RepertoireGroup[]
+  entries RepertoireEntry[]
+}
+
+model RepertoireGroup {
+  id           Int    @id @default(autoincrement())
+  repertoireId String
+  name         String
+
+  repertoire Repertoire        @relation(fields: [repertoireId], references: [id], onDelete: Cascade)
+  entries    RepertoireEntry[]
+
+  @@unique([repertoireId, name])
+}
+
+model RepertoireEntry {
+  id           Int       @id @default(autoincrement())
+  repertoireId String
+  groupId      Int?
+  positionId   Int
+  kind         EntryKind @default(LINE)
+  title        String
+  eco          String?
+  sans         String    @default("")
+  fen          String
+  notes        String    @default("")
+  learned      Boolean   @default(false)
+  favorite     Boolean   @default(false)
+  keyPlies     Int[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  repertoire Repertoire       @relation(fields: [repertoireId], references: [id], onDelete: Cascade)
+  group      RepertoireGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  position   Position         @relation(fields: [positionId], references: [id])
+
+  @@index([repertoireId])
+  @@index([positionId])
+}

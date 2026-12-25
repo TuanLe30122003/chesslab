@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: chesslab
+      POSTGRES_PASSWORD: chesslab
+      POSTGRES_DB: chesslab
+    ports:
+      - "127.0.0.1:5463:5432"
+    volumes:
+      - chesslab-data:/var/lib/postgresql
+volumes:
+  chesslab-data:

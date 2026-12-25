@@ -1,0 +1,113 @@
+"use client";
+
+import {
+  BookOpen,
+  FlaskConical,
+  LayoutDashboard,
+  Library,
+  Microscope,
+  Moon,
+  Sun,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useTheme } from "next-themes";
+import { Suspense, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+const LINKS = [
+  { href: "/", label: "Tổng quan", icon: LayoutDashboard },
+  { href: "/openings", label: "Khai cuộc", icon: BookOpen },
+  { href: "/analysis", label: "Phân tích", icon: Microscope },
+  { href: "/study", label: "Nghiên cứu", icon: FlaskConical },
+  { href: "/repertoire", label: "Repertoire", icon: Library },
+];
+
+function NavLinks({ pathname }: { pathname: string | null }) {
+  return LINKS.map(({ href, label, icon: Icon }) => {
+    const active =
+      pathname !== null &&
+      (href === "/" ? pathname === "/" : pathname.startsWith(href));
+    return (
+      <Link
+        key={href}
+        href={href}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "flex flex-1 flex-col items-center gap-1 rounded-md px-0.5 py-1.5 text-[11px] whitespace-nowrap text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring md:flex-none md:px-2 md:py-2.5 xl:flex-row xl:gap-3 xl:px-3 xl:text-sm",
+          active && "bg-accent font-medium text-accent-foreground",
+        )}
+      >
+        <Icon
+          className={cn("size-5 xl:size-4", active && "text-primary")}
+          aria-hidden
+        />
+        {label}
+      </Link>
+    );
+  });
+}
+
+function ActiveNavLinks() {
+  return <NavLinks pathname={usePathname()} />;
+}
+
+function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme();
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(resolvedTheme === "light" ? "dark" : "light")}
+      aria-label="Đổi giao diện sáng hoặc tối"
+      className="hidden items-center justify-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring md:flex xl:justify-start"
+    >
+      <Sun className="hidden size-4 dark:block" aria-hidden />
+      <Moon className="size-4 dark:hidden" aria-hidden />
+      <span className="hidden xl:inline">Đổi nền</span>
+    </button>
+  );
+}
+
+function Logo() {
+  return (
+    <Link
+      href="/"
+      className="hidden items-center gap-2.5 rounded-md px-2 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex md:justify-center xl:justify-start xl:px-3"
+    >
+      <span
+        aria-hidden
+        className="grid size-7 grid-cols-2 overflow-hidden rounded-[5px]"
+      >
+        <span className="bg-board-light" />
+        <span className="bg-board-dark" />
+        <span className="bg-board-dark" />
+        <span className="bg-board-light" />
+      </span>
+      <span className="hidden text-base font-semibold tracking-tight xl:inline">
+        ChessLab
+      </span>
+      <span className="sr-only xl:hidden">ChessLab</span>
+    </Link>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-dvh flex-col-reverse md:h-dvh md:flex-row">
+      <nav
+        aria-label="Điều hướng chính"
+        className="sticky bottom-0 z-40 flex shrink-0 gap-1 border-t bg-sidebar p-1.5 md:static md:w-24 md:flex-col md:border-t-0 md:border-r md:p-2 xl:w-52"
+      >
+        <Logo />
+        <Suspense fallback={<NavLinks pathname={null} />}>
+          <ActiveNavLinks />
+        </Suspense>
+        <div className="hidden flex-1 md:block" />
+        <ThemeToggle />
+      </nav>
+      <main className="min-w-0 flex-1 md:min-h-0 md:overflow-y-auto">
+        {children}
+      </main>
+    </div>
+  );
+}
