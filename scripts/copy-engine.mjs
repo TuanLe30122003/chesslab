@@ -17,8 +17,12 @@ const sizeOf = (path) =>
 
 await mkdir(target, { recursive: true });
 
-for (const file of files) {
-  const from = join(source, file);
+const copies = [
+  ...files.map((file) => [join(source, file), file]),
+  [join(source, "..", "Copying.txt"), "COPYING.txt"],
+];
+
+for (const [from, file] of copies) {
   const to = join(target, file);
   if ((await sizeOf(from)) !== (await sizeOf(to))) {
     await copyFile(from, to, constants.COPYFILE_FICLONE);

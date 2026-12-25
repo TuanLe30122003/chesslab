@@ -1,6 +1,7 @@
 import { createStore } from "zustand/vanilla";
+import { library } from "@/library";
 import type { StudyRecord } from "@/server/studies";
-import { fromStudyPayload, toStudyPayload } from "./study";
+import { fromStudyPayload } from "./study";
 import {
   createWorkbenchStore,
   type WorkbenchState,
@@ -19,7 +20,6 @@ export interface StudySession {
 
 const SAVE_DELAY = 800;
 const RETRY_DELAY = 5000;
-const KEEPALIVE_LIMIT = 60_000;
 
 const createStatus = () =>
   createStore<{ status: SaveStatus }>()(() => ({ status: "saved" }));
@@ -45,20 +45,13 @@ function createSession(record: StudyRecord): StudySession {
   const send = async () => {
     mark("saving");
     const sent = store.getState();
-    const body = JSON.stringify({ version, content: toStudyPayload(sent) });
     try {
-      const response = await fetch(`/api/studies/${record.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body,
-        keepalive: body.length < KEEPALIVE_LIMIT,
-      });
-      if (response.status === 409 || response.status === 404) {
+      const result = await library.saveStudy(record.id, version, sent);
+      if (result.status === "conflict") {
         mark("conflict");
         return;
       }
-      if (!response.ok) throw new Error(String(response.status));
-      version = ((await response.json()) as { version: string }).version;
+      version = result.version;
       saved = sent;
       if (differs(store.getState(), sent)) {
         mark("dirty");

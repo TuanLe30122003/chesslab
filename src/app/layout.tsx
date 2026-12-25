@@ -5,6 +5,7 @@ import { PieceSprite } from "@/components/board/piece-sprite";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { asset, STATIC_SITE } from "@/lib/site";
 import "./globals.css";
 
 const ui = Be_Vietnam_Pro({
@@ -30,6 +31,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${ui.variable} ${code.variable} antialiased`}
       suppressHydrationWarning
     >
+      {STATIC_SITE && (
+        <head>
+          <script src={asset("/isolation.js")} async />
+        </head>
+      )}
       <body>
         <PieceSprite />
         <ThemeProvider>

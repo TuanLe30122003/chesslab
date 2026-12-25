@@ -17,8 +17,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { useCurrentOpening } from "@/components/workbench/book-panel";
 import { useWorkbenchStore } from "@/components/workbench/context";
-import { toStudyPayload } from "@/lib/analysis/study";
-import { createStudy } from "@/server/actions/studies";
+import { studyHref } from "@/lib/site";
+import { library } from "@/library";
 
 function SaveForm({ onDone }: { onDone: () => void }) {
   const router = useRouter();
@@ -29,14 +29,14 @@ function SaveForm({ onDone }: { onDone: () => void }) {
 
   const save = async () => {
     setSaving(true);
-    const result = await createStudy(title, toStudyPayload(store.getState()));
+    const result = await library.createStudy(title, store.getState());
     setSaving(false);
     if (!result.ok) {
       toast.error(result.error);
       return;
     }
     onDone();
-    router.push(`/study/${result.data}`);
+    router.push(studyHref(result.data));
   };
 
   return (
@@ -76,8 +76,7 @@ export function SaveAsStudy() {
         <DialogHeader>
           <DialogTitle>Lưu thành nghiên cứu</DialogTitle>
           <DialogDescription>
-            Chép toàn bộ cây biến thể, ghi chú và mũi tên sang một nghiên cứu mới
-            trong cơ sở dữ liệu.
+            Chép toàn bộ cây biến thể, ghi chú và mũi tên sang một nghiên cứu mới.
           </DialogDescription>
         </DialogHeader>
         <SaveForm onDone={() => setOpen(false)} />

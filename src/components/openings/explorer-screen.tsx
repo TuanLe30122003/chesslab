@@ -28,6 +28,7 @@ import {
   VOLUMES,
   type OpeningFilters,
 } from "@/lib/openings/explorer";
+import { pageUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { OpeningResults } from "./opening-results";
 import { OpeningTree } from "./opening-tree";
@@ -284,7 +285,7 @@ export function ExplorerScreen() {
     if (side === "white" || side === "black") {
       explorerStore.setState({ orientation: side });
     }
-    window.history.replaceState(null, "", "/openings");
+    window.history.replaceState(null, "", pageUrl("/openings"));
   }, [moves, query, side]);
 
   return (

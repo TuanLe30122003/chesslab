@@ -9,6 +9,7 @@ import {
 } from "@/lib/analysis/analysis-session";
 import { SaveEntryDialog } from "@/components/repertoire/save-entry-dialog";
 import { SaveAsStudy } from "@/components/study/save-as-study";
+import { pageUrl } from "@/lib/site";
 import { ExportMenu } from "./export-menu";
 import { ImportDialog } from "./import-dialog";
 import { OpeningTitle } from "./opening-title";
@@ -23,7 +24,7 @@ export function AnalysisScreen() {
   useEffect(() => {
     if (moves || fen) {
       openInAnalysis({ moves, fen, side });
-      window.history.replaceState(null, "", "/analysis");
+      window.history.replaceState(null, "", pageUrl("/analysis"));
     }
   }, [fen, moves, side]);
 

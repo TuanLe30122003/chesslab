@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { AFTER_E4, drag, expectPlacement, shown, START } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/openings");
+  await page.goto("./openings");
   await expect(shown(page, "opening-tree")).toBeVisible();
 });
 
@@ -58,7 +58,7 @@ test("says that game statistics are unavailable", async ({ page }) => {
 });
 
 test("an opening page covers all three phases", async ({ page }) => {
-  await page.goto("/openings/caro-kann");
+  await page.goto("./openings/caro-kann");
   for (const name of ["Khai cuộc", "Trung cuộc", "Tàn cuộc"]) {
     await expect(
       page.getByRole("heading", { level: 2, name, exact: true }),
@@ -66,6 +66,6 @@ test("an opening page covers all three phases", async ({ page }) => {
   }
   await expect(page.getByText("Kế hoạch của Trắng")).toBeVisible();
   await expect(page.getByText("Kế hoạch của Đen")).toBeVisible();
-  await page.goto("/openings/khong-co-that");
+  await page.goto("./openings/khong-co-that");
   await expect(page.getByText("404")).toBeVisible();
 });

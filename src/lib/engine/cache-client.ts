@@ -1,3 +1,4 @@
+import { STATIC_SITE } from "../site";
 import type { EvalLine, PositionEval } from "./evaluation";
 
 export interface CachedAnalysis {
@@ -11,7 +12,7 @@ export interface CachedAnalysis {
 const FLUSH_DELAY = 1500;
 const BATCH_LIMIT = 100;
 
-let available = true;
+let available = !STATIC_SITE;
 let timer: ReturnType<typeof setTimeout> | null = null;
 const outbox = new Map<string, CachedAnalysis & { engine: string }>();
 

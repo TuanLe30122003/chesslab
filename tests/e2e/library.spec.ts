@@ -3,7 +3,7 @@ import { AFTER_E4, clickMove, drag, expectPlacement, shown } from "./helpers";
 
 test("a study saves itself and survives a reload", async ({ page }) => {
   const title = `Thử nghiệm ${Date.now()}`;
-  await page.goto("/study");
+  await page.goto("./study");
   await page.getByRole("textbox", { name: "Tên nghiên cứu mới" }).fill(title);
   await page.getByRole("button", { name: "Tạo", exact: true }).click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
@@ -33,7 +33,7 @@ test("a study saves itself and survives a reload", async ({ page }) => {
     "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR",
   );
 
-  await page.goto("/study");
+  await page.goto("./study");
   await page.getByRole("button", { name: `Xóa ${title}` }).click();
   await page.getByRole("button", { name: "Xóa nghiên cứu" }).click();
   await expect(page.getByRole("link", { name: new RegExp(title) })).toBeHidden();
@@ -43,7 +43,7 @@ test("a second tab cannot overwrite newer study changes", async ({
   page,
   context,
 }) => {
-  await page.goto("/study");
+  await page.goto("./study");
   await page.getByRole("textbox", { name: "Tên nghiên cứu mới" }).fill(`Hai tab ${Date.now()}`);
   await page.getByRole("button", { name: "Tạo", exact: true }).click();
   await expect(shown(page, "board")).toBeVisible();
@@ -62,7 +62,7 @@ test("a second tab cannot overwrite newer study changes", async ({
 });
 
 test("a repertoire keeps lines, progress and key moves", async ({ page }) => {
-  await page.goto("/openings?q=e4+c6+d4+d5+e5+Bf5&side=black");
+  await page.goto("./openings?q=e4+c6+d4+d5+e5+Bf5&side=black");
   await expect(shown(page, "opening-title")).toContainText("Advance");
   await page.getByRole("button", { name: "Lưu", exact: true }).click();
   const dialog = page.getByRole("dialog");
@@ -74,7 +74,7 @@ test("a repertoire keeps lines, progress and key moves", async ({ page }) => {
   await dialog.getByRole("button", { name: "Lưu vào repertoire" }).click();
   await expect(page.getByText("Đã lưu vào repertoire")).toBeVisible();
 
-  await page.goto("/repertoire");
+  await page.goto("./repertoire");
   await page.getByRole("textbox", { name: "Tìm trong repertoire" }).fill(title);
   const detail = shown(page, "entry-detail");
   await expect(detail).toContainText(title);

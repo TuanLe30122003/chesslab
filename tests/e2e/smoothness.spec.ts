@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { squareCenter } from "./helpers";
 
 test("dragging stays smooth while Stockfish is thinking", async ({ page }) => {
-  await page.goto("/analysis?moves=e4+e5+Nf3+Nc6+Bc4+Bc5+c3+Nf6+d3+d6");
+  await page.goto("./analysis?moves=e4+e5+Nf3+Nc6+Bc4+Bc5+c3+Nf6+d3+d6");
   await expect(page.getByText(/Độ sâu \d+\/\d+/)).toBeVisible();
 
   await page.evaluate(() => {

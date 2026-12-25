@@ -1,3 +1,5 @@
+import { asset } from "../site";
+
 export type EngineVariant = "lite-single" | "lite" | "full";
 export type VariantPreference = "auto" | EngineVariant;
 export type EnginePower = "light" | "balanced" | "strong";
@@ -11,19 +13,19 @@ interface VariantInfo {
 
 export const VARIANTS: Record<EngineVariant, VariantInfo> = {
   "lite-single": {
-    url: "/engine/stockfish-19-lite-single.js",
+    url: asset("/engine/stockfish-19-lite-single.js"),
     cacheId: "sf19-lite",
     threaded: false,
     label: "Stockfish 19 Lite, 1 luồng",
   },
   lite: {
-    url: "/engine/stockfish-19-lite.js",
+    url: asset("/engine/stockfish-19-lite.js"),
     cacheId: "sf19-lite",
     threaded: true,
     label: "Stockfish 19 Lite, đa luồng",
   },
   full: {
-    url: "/engine/stockfish-19.js",
+    url: asset("/engine/stockfish-19.js"),
     cacheId: "sf19-full",
     threaded: true,
     label: "Stockfish 19 đầy đủ (99 MB)",

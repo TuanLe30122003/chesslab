@@ -3,7 +3,7 @@
 import { Check, Search, Star, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useOptimistic, useRef, useState, useTransition } from "react";
+import { useMemo, useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
 import { MiniBoard } from "@/components/board/mini-board";
 import { ConfirmButton } from "@/components/confirm-button";
@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { formatLine, type Side } from "@/lib/chess/position";
 import { foldText } from "@/lib/openings/book";
 import { cn } from "@/lib/utils";
-import { deleteRepertoire, updateEntry } from "@/server/actions/repertoire";
+import { library } from "@/library";
 import type { RepertoireEntryView, RepertoireView } from "@/server/repertoires";
 import type { EntryPatch } from "@/server/schemas";
 import { EntryDetail } from "./entry-detail";
@@ -115,8 +115,10 @@ function EntryRow({
 
 export function RepertoireScreen({
   repertoires: saved,
+  note,
 }: {
   repertoires: RepertoireView[];
+  note?: ReactNode;
 }) {
   const wanted = useSearchParams().get("r");
   const [repertoires, patchLocal] = useOptimistic(saved, applyPatch);
@@ -184,12 +186,12 @@ export function RepertoireScreen({
   const patch = (id: number, changes: EntryPatch) =>
     startTransition(async () => {
       patchLocal({ id, patch: changes });
-      const result = await updateEntry(id, changes);
+      const result = await library.updateEntry(id, changes);
       if (!result.ok) toast.error(result.error);
     });
 
   const remove = async (repertoire: RepertoireView) => {
-    const result = await deleteRepertoire(repertoire.id);
+    const result = await library.deleteRepertoire(repertoire.id);
     if (result.ok) {
       setPicked(null);
       toast.success(`Đã xóa ${repertoire.name}`);
@@ -267,6 +269,7 @@ export function RepertoireScreen({
             </section>
           );
         })}
+        {note}
       </aside>
 
       <section className="flex min-w-0 flex-col gap-3 p-3 lg:min-h-0">

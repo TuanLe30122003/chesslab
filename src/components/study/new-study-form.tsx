@@ -6,7 +6,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createStudy } from "@/server/actions/studies";
+import { studyHref } from "@/lib/site";
+import { library } from "@/library";
 
 export function NewStudyForm() {
   const router = useRouter();
@@ -15,14 +16,14 @@ export function NewStudyForm() {
 
   const create = async () => {
     setSaving(true);
-    const result = await createStudy(title);
+    const result = await library.createStudy(title);
     setSaving(false);
     if (!result.ok) {
       toast.error(result.error);
       return;
     }
     setTitle("");
-    router.push(`/study/${result.data}`);
+    router.push(studyHref(result.data));
   };
 
   return (

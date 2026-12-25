@@ -17,7 +17,7 @@ import { createWorkbenchStore } from "@/lib/analysis/workbench-store";
 import { lineFromSans } from "@/lib/chess/notation";
 import type { Side } from "@/lib/chess/position";
 import { cn } from "@/lib/utils";
-import { deleteEntry } from "@/server/actions/repertoire";
+import { library } from "@/library";
 import type { RepertoireEntryView } from "@/server/repertoires";
 import type { EntryPatch } from "@/server/schemas";
 
@@ -178,7 +178,7 @@ export function EntryDetail({
   )}`;
 
   const remove = async () => {
-    const result = await deleteEntry(entry.id);
+    const result = await library.deleteEntry(entry.id);
     if (!result.ok) {
       toast.error(result.error);
       return;

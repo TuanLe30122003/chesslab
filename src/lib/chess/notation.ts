@@ -1,5 +1,10 @@
 import { Chess, type Move } from "chess.js";
-import { START_FEN, toPlayedMove, type PlayedMove } from "./position";
+import {
+  START_FEN,
+  toPlayedMove,
+  validateFen,
+  type PlayedMove,
+} from "./position";
 
 export interface ParsedLine {
   moves: PlayedMove[];
@@ -128,4 +133,13 @@ export function lineFromSans(sans: string): PlayedMove[] {
     .map((san) => toPlayedMove(chess.move(san)));
   sanCache.set(sans, moves);
   return moves;
+}
+
+export function finalFen(sans: string, fen: string): string | null {
+  if (!sans) return validateFen(fen);
+  try {
+    return lineFromSans(sans).at(-1)?.fen ?? null;
+  } catch {
+    return null;
+  }
 }

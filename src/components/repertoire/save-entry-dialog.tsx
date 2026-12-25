@@ -27,7 +27,7 @@ import { useCurrentOpening } from "@/components/workbench/book-panel";
 import { useWorkbenchStore } from "@/components/workbench/context";
 import { pathTo } from "@/lib/analysis/tree";
 import { formatLine, START_FEN, type Side } from "@/lib/chess/position";
-import { addEntry, createRepertoire } from "@/server/actions/repertoire";
+import { library } from "@/library";
 import type { RepertoireOption } from "@/server/repertoires";
 
 const NEW_WHITE = "new-white";
@@ -66,11 +66,8 @@ function SaveForm({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/repertoires")
-      .then((response) => {
-        if (!response.ok) throw new Error(String(response.status));
-        return response.json() as Promise<RepertoireOption[]>;
-      })
+    library
+      .repertoireOptions()
       .then((list) => {
         if (!active) return;
         setOptions(list);
@@ -105,7 +102,7 @@ function SaveForm({ onDone }: { onDone: () => void }) {
     let destination = repertoireId;
     if (destination === NEW_WHITE || destination === NEW_BLACK) {
       const side = destination === NEW_WHITE ? "white" : "black";
-      const created = await createRepertoire(DEFAULT_NAMES[side], side);
+      const created = await library.createRepertoire(DEFAULT_NAMES[side], side);
       if (!created.ok) {
         setSaving(false);
         toast.error(created.error);
@@ -114,7 +111,7 @@ function SaveForm({ onDone }: { onDone: () => void }) {
       destination = created.data;
       setRepertoireId(destination);
     }
-    const result = await addEntry({
+    const result = await library.addEntry({
       repertoireId: destination,
       groupName: group.trim() || undefined,
       kind,

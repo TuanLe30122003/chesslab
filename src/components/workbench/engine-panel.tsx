@@ -32,6 +32,7 @@ import {
   type EnginePower,
   type VariantPreference,
 } from "@/lib/engine/variants";
+import { asset } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { useWorkbench } from "./context";
 import { ScoreBadge } from "./score-badge";
@@ -156,16 +157,42 @@ function EngineSettings() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="auto">Tự chọn theo thiết bị</SelectItem>
-              {Object.entries(VARIANTS).map(([value, { label }]) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
+              {Object.entries(VARIANTS)
+                .filter(
+                  ([, { threaded }]) =>
+                    !threaded || globalThis.crossOriginIsolated,
+                )
+                .map(([value, { label }]) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
             </SelectContent>
           </Select>
           <p className="text-xs text-muted-foreground">
             Đang dùng: {VARIANTS[variant].label}
             {threads > 1 ? ` (${threads} luồng)` : ""}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Stockfish là phần mềm tự do,{" "}
+            <a
+              className="underline hover:text-foreground"
+              href={asset("/engine/COPYING.txt")}
+              target="_blank"
+              rel="noreferrer"
+            >
+              giấy phép GPL-3.0
+            </a>
+            ,{" "}
+            <a
+              className="underline hover:text-foreground"
+              href="https://github.com/nmrugg/stockfish.js"
+              target="_blank"
+              rel="noreferrer"
+            >
+              mã nguồn
+            </a>
+            .
           </p>
         </div>
       </PopoverContent>

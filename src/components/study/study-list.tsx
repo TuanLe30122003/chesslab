@@ -10,7 +10,8 @@ import { RelativeTime } from "@/components/relative-time";
 import { Input } from "@/components/ui/input";
 import { forgetStudySession } from "@/lib/analysis/study-session";
 import { foldText } from "@/lib/openings/book";
-import { deleteStudy } from "@/server/actions/studies";
+import { studyHref } from "@/lib/site";
+import { library } from "@/library";
 import type { StudySummary } from "@/server/studies";
 import { StudyDetailsDialog } from "./study-details-dialog";
 
@@ -22,7 +23,7 @@ export function StudyList({ studies }: { studies: StudySummary[] }) {
   );
 
   const remove = async (id: string) => {
-    const result = await deleteStudy(id);
+    const result = await library.deleteStudy(id);
     if (!result.ok) {
       toast.error(result.error);
       return;
@@ -61,7 +62,7 @@ export function StudyList({ studies }: { studies: StudySummary[] }) {
         {shown.map((study) => (
           <li key={study.id} className="flex items-center gap-4 py-3">
             <Link
-              href={`/study/${study.id}`}
+              href={studyHref(study.id)}
               className="flex min-w-0 flex-1 items-center gap-4 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <MiniBoard

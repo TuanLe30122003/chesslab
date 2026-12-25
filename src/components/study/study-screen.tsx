@@ -14,6 +14,7 @@ import {
   type SaveStatus,
   type StudySession,
 } from "@/lib/analysis/study-session";
+import { STATIC_SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import type { StudyRecord } from "@/server/studies";
 import { SavedBranches } from "./saved-branches";
@@ -23,7 +24,9 @@ const STATUS_TEXT: Record<SaveStatus, string> = {
   saved: "Đã lưu",
   dirty: "Chưa lưu",
   saving: "Đang lưu",
-  offline: "Mất kết nối cơ sở dữ liệu, đang thử lại",
+  offline: STATIC_SITE
+    ? "Trình duyệt không cho lưu, đang thử lại"
+    : "Mất kết nối cơ sở dữ liệu, đang thử lại",
   conflict: "Nghiên cứu đã đổi ở nơi khác",
 };
 

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { AFTER_E4, clickMove, drag, expectPlacement, shown, START } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/analysis");
+  await page.goto("./analysis");
   await expect(shown(page, "board")).toBeVisible();
 });
 

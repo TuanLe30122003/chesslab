@@ -19,7 +19,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "features", testIgnore: /smoothness/ },
+    { name: "features", testIgnore: [/smoothness/, /pages/] },
     {
       name: "performance",
       testMatch: /smoothness/,

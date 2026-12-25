@@ -16,7 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { describeStudy } from "@/server/actions/studies";
+import { library } from "@/library";
 
 interface Details {
   id: string;
@@ -32,7 +32,7 @@ function DetailsForm({ study, onDone }: { study: Details; onDone: () => void }) 
 
   const save = async () => {
     setSaving(true);
-    const result = await describeStudy(study.id, title, description);
+    const result = await library.describeStudy(study.id, title, description);
     setSaving(false);
     if (result.ok) onDone();
     else toast.error(result.error);

@@ -3,8 +3,8 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
-import { lineFromSans } from "@/lib/chess/notation";
-import { positionKey, validateFen } from "@/lib/chess/position";
+import { finalFen } from "@/lib/chess/notation";
+import { positionKey } from "@/lib/chess/position";
 import { db } from "../db";
 import { ensurePositions } from "../positions";
 import {
@@ -38,15 +38,6 @@ const dropEmptyGroups = (tx: Prisma.TransactionClient, repertoireId: string) =>
   tx.repertoireGroup.deleteMany({
     where: { repertoireId, entries: { none: {} } },
   });
-
-const checkedPosition = (sans: string, fen: string) => {
-  if (!sans) return validateFen(fen);
-  try {
-    return lineFromSans(sans).at(-1)?.fen ?? null;
-  } catch {
-    return null;
-  }
-};
 
 export async function createRepertoire(
   name: string,
@@ -104,7 +95,7 @@ export async function addEntry(
   const entry = entrySchema.safeParse(payload);
   if (!entry.success) return INVALID;
   const { repertoireId, groupName, kind, title, eco, sans, notes } = entry.data;
-  const fen = checkedPosition(sans, entry.data.fen);
+  const fen = finalFen(sans, entry.data.fen);
   if (!fen) return INVALID;
   const result = await attempt(() =>
     db().$transaction(async (tx) => {

@@ -10,16 +10,10 @@ import { moveNumberLabel, type PromotionPiece } from "@/lib/chess/position";
 import { slugify } from "@/lib/openings/slug";
 import { nameWithin } from "@/lib/openings/book";
 import type { Continuation, Opening } from "@/lib/openings/types";
+import { studyHref } from "@/lib/site";
+import { library } from "@/library";
+import type { PositionRefs } from "@/library/types";
 import { usePathFens, useWorkbench } from "./context";
-
-interface PositionRefs {
-  studies: { id: string; title: string }[];
-  entries: {
-    id: number;
-    title: string;
-    repertoire: { id: string; name: string };
-  }[];
-}
 
 export function ContinuationList({
   fen,
@@ -94,11 +88,9 @@ function SavedPlaces({ fen }: { fen: string }) {
   useEffect(() => {
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      fetch(`/api/positions?fen=${encodeURIComponent(fen)}`, {
-        signal: controller.signal,
-      })
-        .then((response) => (response.ok ? response.json() : null))
-        .then((refs: PositionRefs | null) => {
+      library
+        .positionRefs(fen, controller.signal)
+        .then((refs) => {
           if (refs) setState({ fen, refs });
         })
         .catch(() => undefined);
@@ -118,7 +110,7 @@ function SavedPlaces({ fen }: { fen: string }) {
       <ul className="space-y-0.5">
         {refs.studies.map(({ id, title }) => (
           <li key={id}>
-            <Link className="hover:underline" href={`/study/${id}`}>
+            <Link className="hover:underline" href={studyHref(id)}>
               {title}
             </Link>
           </li>

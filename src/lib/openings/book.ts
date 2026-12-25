@@ -1,4 +1,5 @@
 import { positionKey, START_FEN, type Side } from "../chess/position";
+import { asset } from "../site";
 import type { Continuation, Opening, RawBook } from "./types";
 
 const BLACK_CHOICE = /Defen[sc]e|Countergambit|Accepted|Declined/;
@@ -145,7 +146,7 @@ export class OpeningBook {
 let pending: Promise<OpeningBook> | null = null;
 
 export function loadBook(): Promise<OpeningBook> {
-  pending ??= fetch("/data/openings.json")
+  pending ??= fetch(asset("/data/openings.json"))
     .then((response) => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.json() as Promise<RawBook>;

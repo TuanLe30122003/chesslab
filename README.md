@@ -1,8 +1,10 @@
 # ChessLab
 
-Bàn làm việc cá nhân để học khai cuộc và phân tích thế cờ, chạy hoàn toàn trên máy của bạn.
+Bàn làm việc cá nhân để học khai cuộc và phân tích thế cờ.
 
-## Chạy lần đầu
+Dùng thử: https://tuanle30122003.github.io/chesslab/
+
+## Chạy trên máy
 
 Cần Node.js 22 trở lên và PostgreSQL (Postgres.app hoặc Homebrew).
 
@@ -18,6 +20,18 @@ Mở http://localhost:3000.
 `npm run db:up` tạo một cụm PostgreSQL riêng trong thư mục `.postgres/` ở cổng 5463, không đụng tới PostgreSQL khác trên máy. Nếu thích dùng Docker, chạy `docker compose up -d` rồi `npx prisma migrate deploy`.
 
 Khi cơ sở dữ liệu tắt, bàn cờ, engine và tra cứu khai cuộc vẫn chạy. Chỉ Nghiên cứu, Repertoire và bộ nhớ đệm phân tích cần cơ sở dữ liệu.
+
+## Bản trên GitHub Pages
+
+Mỗi lần push lên `main`, [pages.yml](.github/workflows/pages.yml) chạy kiểm tra, build bản tĩnh và cập nhật trang.
+
+| | Trên máy | GitHub Pages |
+| --- | --- | --- |
+| Nghiên cứu, Repertoire | PostgreSQL | `localStorage` của trình duyệt, không đồng bộ giữa các máy |
+| Bộ nhớ đệm phân tích | PostgreSQL | Chỉ trong lúc mở trang |
+| Stockfish đa luồng | Header của máy chủ | Service worker thêm header; nếu bị chặn thì dùng bản 1 luồng |
+
+Thử bản tĩnh trên máy: `npm run build:pages` rồi `npm run preview:pages`, mở http://localhost:3200/chesslab/. Biến `BASE_PATH` đổi đường dẫn gốc.
 
 ## Các trang
 
@@ -51,6 +65,8 @@ Khi cơ sở dữ liệu tắt, bàn cờ, engine và tra cứu khai cuộc vẫ
 | `npm run build` rồi `npm start` | Chạy bản tối ưu, mượt hơn |
 | `npm test` | Unit test |
 | `npm run test:e2e` | Test trên Chrome, cần `npm run build` và `npm run db:up` trước; dùng cơ sở dữ liệu riêng `chesslab_test` |
+| `npm run build:pages`, `npm run preview:pages` | Build và xem bản tĩnh cho GitHub Pages |
+| `npm run test:e2e:pages` | Test bản tĩnh trên Chrome, cần `npm run build:pages` trước |
 | `npm run typecheck`, `npm run lint` | Kiểm tra mã |
 | `npm run db:up`, `db:down`, `db:status` | Bật, tắt, xem trạng thái PostgreSQL |
 | `npm run db:migrate` | Tạo migration sau khi sửa schema |
@@ -65,12 +81,13 @@ Khi cơ sở dữ liệu tắt, bàn cờ, engine và tra cứu khai cuộc vẫ
 - `src/lib/chess`, `src/lib/analysis`: luật chơi, cây biến thể, PGN. Không phụ thuộc React.
 - `src/lib/engine`: một Web Worker Stockfish duy nhất và bộ lập lịch. Đổi thế cờ thì việc cũ bị dừng; kết quả được nhớ theo thế cờ ở bộ nhớ và PostgreSQL.
 - `src/lib/openings`, `src/data/guides`: dữ liệu khai cuộc và nội dung chiến lược.
-- `src/server`, `src/app/api`, `prisma`: lưu trữ.
+- `src/library`: lớp lưu trữ mà giao diện gọi tới. `index.ts` và `views.tsx` dùng PostgreSQL; bản tĩnh thay bằng `src/library/browser` qua `resolveAlias` trong `next.config.ts`.
+- `src/server`, `src/app/api`, `prisma`: lưu trữ trên PostgreSQL. File `*.server.ts(x)` chỉ có trong bản chạy trên máy, `*.static.tsx` chỉ có trong bản tĩnh.
 
 Dữ liệu khai cuộc là file tĩnh, không nằm trong PostgreSQL: nó không đổi, nhỏ (136 KB nén) và cần tra tức thì khi gõ. Cơ sở dữ liệu chỉ giữ thứ bạn tạo ra. Mỗi thế cờ được nhận diện bằng 4 trường đầu của FEN, nên cùng một thế đến từ hai thứ tự nước đi khác nhau vẫn dùng chung kết quả phân tích.
 
 ## Nguồn và giấy phép
 
 - Tên khai cuộc và ECO: bộ dữ liệu [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0), lấy qua gói `chess-openings-graph` (MIT). Bộ này không có số ván hay tỷ lệ thắng, nên ứng dụng ghi rõ là chưa có thống kê.
-- Engine: [Stockfish](https://github.com/nmrugg/stockfish.js), GPL-3.0. Nếu phân phối ứng dụng cho người khác, bạn cần tuân theo giấy phép này.
+- Engine: [Stockfish](https://github.com/nmrugg/stockfish.js), GPL-3.0. Trang tĩnh phân phối engine kèm giấy phép tại `engine/COPYING.txt` và link tới mã nguồn trong cài đặt engine.
 - Nội dung chiến lược được biên soạn cho dự án từ lý thuyết khai cuộc phổ thông, chưa trích dẫn từng nguồn.

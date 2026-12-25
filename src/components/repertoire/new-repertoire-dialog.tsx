@@ -16,7 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Side } from "@/lib/chess/position";
-import { createRepertoire } from "@/server/actions/repertoire";
+import { library } from "@/library";
 
 function NewForm({
   side,
@@ -31,7 +31,7 @@ function NewForm({
 
   const create = async () => {
     setSaving(true);
-    const result = await createRepertoire(name, side);
+    const result = await library.createRepertoire(name, side);
     setSaving(false);
     if (result.ok) onCreated(result.data);
     else toast.error(result.error);
