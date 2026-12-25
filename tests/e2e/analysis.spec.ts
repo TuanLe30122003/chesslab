@@ -83,6 +83,13 @@ test("keeps the analysis after a reload", async ({ page }) => {
   await expectPlacement(page, AFTER_E4);
 });
 
+test("a move survives leaving right after it is played", async ({ page }) => {
+  await clickMove(page, "e2", "e4");
+  await expect(shown(page, "move-tree")).toContainText("e4");
+  await page.reload();
+  await expect(shown(page, "move-tree")).toContainText("e4");
+});
+
 test("the engine can be switched off", async ({ page }) => {
   await expect(page.getByText(/Độ sâu \d+\/\d+/)).toBeVisible();
   await page.getByLabel("Bật Stockfish").click();

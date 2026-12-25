@@ -58,12 +58,21 @@ export function startAnalysisSession() {
     if (timer) clearTimeout(timer);
     timer = setTimeout(save, SAVE_DELAY);
   });
+  const flush = () => {
+    if (!timer) return;
+    clearTimeout(timer);
+    save();
+  };
+  const onHide = () => {
+    if (document.visibilityState === "hidden") flush();
+  };
+  document.addEventListener("visibilitychange", onHide);
+  window.addEventListener("pagehide", flush);
   return () => {
     unsubscribe();
-    if (timer) {
-      clearTimeout(timer);
-      save();
-    }
+    document.removeEventListener("visibilitychange", onHide);
+    window.removeEventListener("pagehide", flush);
+    flush();
   };
 }
 
