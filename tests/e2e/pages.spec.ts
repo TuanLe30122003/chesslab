@@ -66,3 +66,15 @@ test("a shared link keeps its moves on the first visit", async ({ page }) => {
     "Sicilian",
   );
 });
+
+test("the first visit never discards typed text", async ({ page }) => {
+  await page.route("**/isolation-worker.js", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.goto("./study/");
+  const field = page.getByRole("textbox", { name: "Tên nghiên cứu mới" });
+  await field.fill("Najdorf");
+  await page.waitForTimeout(3000);
+  await expect(field).toHaveValue("Najdorf");
+});

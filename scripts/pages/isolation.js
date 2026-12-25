@@ -4,7 +4,7 @@
 
   const MARK = "chesslab-isolated";
   let busy = false;
-  for (const type of ["pointerdown", "keydown"]) {
+  for (const type of ["pointerdown", "keydown", "input"]) {
     window.addEventListener(type, () => (busy = true), {
       capture: true,
       once: true,

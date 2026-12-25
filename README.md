@@ -23,7 +23,9 @@ Khi cơ sở dữ liệu tắt, bàn cờ, engine và tra cứu khai cuộc vẫ
 
 ## Bản trên GitHub Pages
 
-Mỗi lần push lên `main`, [pages.yml](.github/workflows/pages.yml) chạy kiểm tra, build bản tĩnh và cập nhật trang.
+Cập nhật trang: `npm run deploy:pages`. Lệnh này build bản tĩnh trên máy rồi đẩy vào nhánh `gh-pages`.
+
+[pages.yml](.github/workflows/pages.yml) làm việc đó bằng GitHub Actions. Muốn dùng, vào Settings → Pages và đổi Source sang GitHub Actions.
 
 | | Trên máy | GitHub Pages |
 | --- | --- | --- |
@@ -66,7 +68,8 @@ Thử bản tĩnh trên máy: `npm run build:pages` rồi `npm run preview:pages
 | `npm test` | Unit test |
 | `npm run test:e2e` | Test trên Chrome, cần `npm run build` và `npm run db:up` trước; dùng cơ sở dữ liệu riêng `chesslab_test` |
 | `npm run build:pages`, `npm run preview:pages` | Build và xem bản tĩnh cho GitHub Pages |
-| `npm run test:e2e:pages` | Test bản tĩnh trên Chrome, cần `npm run build:pages` trước |
+| `npm run deploy:pages` | Build bản tĩnh và cập nhật trang trên GitHub Pages |
+| `npm run test:e2e:pages` | Test bản tĩnh trên Chrome, cần `npm run build:pages` trước; đặt `SITE_URL` để test trang trên mạng |
 | `npm run typecheck`, `npm run lint` | Kiểm tra mã |
 | `npm run db:up`, `db:down`, `db:status` | Bật, tắt, xem trạng thái PostgreSQL |
 | `npm run db:migrate` | Tạo migration sau khi sửa schema |

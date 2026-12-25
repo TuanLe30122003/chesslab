@@ -9,7 +9,7 @@ const branch = "gh-pages";
 const scratch = await mkdtemp(join(tmpdir(), "chesslab-pages-"));
 const env = { ...process.env, GIT_INDEX_FILE: join(scratch, "index") };
 
-const git = (...args) =>
+const run = (env, args) =>
   execFileSync("git", args, {
     cwd: root,
     env,
@@ -18,11 +18,14 @@ const git = (...args) =>
     stdio: ["ignore", "pipe", "inherit"],
   }).trim();
 
+const git = (...args) => run(process.env, args);
+const stage = (...args) => run(env, args);
+
 try {
   const source = git("rev-parse", "--short", "HEAD");
   const dirty = git("status", "--porcelain", "--untracked-files=no") !== "";
-  git(`--work-tree=${join(root, "out")}`, "add", "--all", "--force", ".");
-  const tree = git("write-tree");
+  stage(`--work-tree=${join(root, "out")}`, "add", "--all", "--force", ".");
+  const tree = stage("write-tree");
   const message = `Deploy ${source}${dirty ? " with local changes" : ""}`;
   const commit = git("commit-tree", tree, "-m", message);
   git("push", "--force", "origin", `${commit}:refs/heads/${branch}`);

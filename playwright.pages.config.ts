@@ -3,7 +3,8 @@ import base from "./playwright.config";
 
 const PORT = 3200;
 const BASE_PATH = process.env.BASE_PATH ?? "/chesslab";
-const url = `http://localhost:${PORT}${BASE_PATH}/`;
+const live = process.env.SITE_URL;
+const url = live ?? `http://localhost:${PORT}${BASE_PATH}/`;
 
 export default defineConfig({
   ...base,
@@ -16,11 +17,13 @@ export default defineConfig({
       dependencies: ["features"],
     },
   ],
-  webServer: {
-    command: "node scripts/preview-pages.mjs",
-    url,
-    env: { PORT: String(PORT), BASE_PATH },
-    reuseExistingServer: false,
-    timeout: 30_000,
-  },
+  webServer: live
+    ? undefined
+    : {
+        command: "node scripts/preview-pages.mjs",
+        url,
+        env: { PORT: String(PORT), BASE_PATH },
+        reuseExistingServer: false,
+        timeout: 30_000,
+      },
 });
