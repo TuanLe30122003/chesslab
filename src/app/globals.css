@@ -186,24 +186,17 @@ html:has(.stage-frame) {
   }
 }
 
+:root {
+  view-transition-name: none;
+}
+
 ::view-transition {
   pointer-events: none;
+  clip-path: inset(0 0 var(--nav-height) 0);
 }
 
-::view-transition-group(.page),
-::view-transition-group(site-nav),
-::view-transition-new(site-nav),
-::view-transition-new(root) {
+::view-transition-group(.page) {
   animation: none;
-}
-
-::view-transition-group(site-nav) {
-  z-index: 1;
-}
-
-::view-transition-old(site-nav),
-::view-transition-old(root) {
-  display: none;
 }
 
 ::view-transition-old(.page) {

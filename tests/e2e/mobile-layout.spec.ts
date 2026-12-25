@@ -329,3 +329,28 @@ test("the markers slide to the chosen tab and section", async ({ page }) => {
   );
   await expect.poll(() => under(...section)).toBeLessThanOrEqual(1);
 });
+
+test("a second tap on the navigation counts while the page still fades", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const nav = page.getByRole("navigation", { name: "Điều hướng chính" });
+  const spot = async (name: string) => {
+    const box = (await nav.getByRole("link", { name }).boundingBox())!;
+    return [box.x + box.width / 2, box.y + box.height / 2] as const;
+  };
+  const openings = await spot("Khai cuộc");
+  const analysis = await spot("Phân tích");
+  await expect(nav.getByRole("link", { name: "Tổng quan" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  for (let round = 0; round < 3; round += 1) {
+    await page.touchscreen.tap(...openings);
+    await page.waitForTimeout(60 + round * 60);
+    await page.touchscreen.tap(...analysis);
+    await expect(page).toHaveURL(/analysis/);
+    await page.waitForTimeout(400);
+    await expect(page).toHaveURL(/analysis/);
+  }
+});

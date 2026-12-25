@@ -110,7 +110,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col-reverse md:h-dvh md:flex-row short:h-dvh short:flex-row">
       <nav
         ref={list}
-        style={{ viewTransitionName: "site-nav" }}
         aria-label="Điều hướng chính"
         className="sticky bottom-0 z-40 flex h-(--nav-height) shrink-0 gap-1 border-t bg-sidebar p-1.5 pt-0.5 pr-[max(0.375rem,env(safe-area-inset-right))] pb-[max(0.25rem,env(safe-area-inset-bottom))] pl-[max(0.375rem,env(safe-area-inset-left))] md:relative md:h-auto md:w-24 md:flex-col md:border-t-0 md:border-r md:p-2 xl:w-52 short:no-scrollbar short:relative short:h-auto short:w-[calc(6rem+env(safe-area-inset-left))] short:flex-col short:overflow-y-auto short:border-t-0 short:border-r short:p-2 short:pb-[max(0.5rem,env(safe-area-inset-bottom))] short:pl-[max(0.5rem,env(safe-area-inset-left))]"
       >
