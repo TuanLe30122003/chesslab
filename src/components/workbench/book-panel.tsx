@@ -34,7 +34,7 @@ export function ContinuationList({
           <button
             type="button"
             onClick={() => onPick(san)}
-            className="grid w-full grid-cols-[4.5rem_1fr_auto] items-center gap-2 px-3 py-1.5 text-left outline-none hover:bg-accent focus-visible:bg-accent"
+            className="grid w-full grid-cols-[4.5rem_1fr_auto] items-center gap-2 px-3 py-1.5 text-left outline-none pointer-coarse:min-h-11 hover:bg-accent focus-visible:bg-accent"
           >
             <span className="font-semibold">
               <span className="mr-1 font-normal text-muted-foreground">
@@ -179,7 +179,7 @@ export function BookPanel() {
             </p>
             <Link
               href={`/openings/${slugify(found.opening.family)}`}
-              className="mt-1 inline-flex items-center gap-1 text-[13px] text-primary hover:underline"
+              className="mt-1 inline-flex items-center gap-1 text-[13px] text-primary hover:underline pointer-coarse:min-h-11"
             >
               Xem chi tiết {found.opening.family}
               <ArrowUpRight className="size-3.5" aria-hidden />

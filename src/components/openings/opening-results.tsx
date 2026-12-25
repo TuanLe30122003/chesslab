@@ -8,7 +8,13 @@ import type { Opening } from "@/lib/openings/types";
 
 const PAGE = 60;
 
-export function OpeningResults({ openings }: { openings: Opening[] }) {
+export function OpeningResults({
+  openings,
+  onPick,
+}: {
+  openings: Opening[];
+  onPick?: () => void;
+}) {
   const [limit, setLimit] = useState(PAGE);
   const shown = openings.slice(0, limit);
 
@@ -24,7 +30,10 @@ export function OpeningResults({ openings }: { openings: Opening[] }) {
           <li key={id}>
             <button
               type="button"
-              onClick={() => showLine(sans)}
+              onClick={() => {
+                showLine(sans);
+                onPick?.();
+              }}
               className="grid w-full grid-cols-[2.5rem_1fr] rounded-md px-2 py-1.5 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="pt-px font-mono text-xs text-book">{eco}</span>

@@ -68,7 +68,7 @@ export function QuickSearch() {
                   key={example}
                   type="button"
                   onClick={() => open(example)}
-                  className="rounded outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                  className="rounded outline-none hover:text-foreground pointer-coarse:min-h-11 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {example}
                 </button>

@@ -22,6 +22,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { usePen } from "@/lib/analysis/pen";
 import { positionKey } from "@/lib/chess/position";
 import { useEngineStore } from "@/lib/engine/store";
 import { pickKey } from "@/lib/engine/strength";
@@ -61,6 +62,7 @@ function ConnectedBoard({ engine }: { engine: boolean }) {
   const toggleArrow = useWorkbench((state) => state.toggleArrow);
   const toggleSquare = useWorkbench((state) => state.toggleSquare);
   const key = positionKey(node.fen);
+  const pen = usePen((state) => state.pen);
   const limited = useEngineStore((state) => state.elo !== null);
   const hint = useEngineStore((state) => {
     if (!engine || !state.enabled) return null;
@@ -80,6 +82,7 @@ function ConnectedBoard({ engine }: { engine: boolean }) {
       hintColor={limited ? LEVEL_ARROW : ENGINE_ARROW}
       arrows={node.arrows}
       squares={node.squares}
+      pen={pen}
       onMove={play}
       onToggleArrow={toggleArrow}
       onToggleSquare={toggleSquare}

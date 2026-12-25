@@ -109,7 +109,7 @@
 
 @media (width >= 48rem) {
   :root {
-    --nav-height: 0px;
+    --nav-height: env(safe-area-inset-bottom, 0px);
   }
 }
 
@@ -140,10 +140,13 @@
   &[data-raised="true"] {
     width: calc(var(--stage) * 0.55);
   }
+  &:has([role="meter"]) {
+    --gauge: 1rem;
+  }
   @variant short {
     &,
     &[data-raised="true"] {
-      width: calc(100cqh - 2.25rem);
+      width: calc(100cqh - 3.25rem + var(--gauge, 0rem));
     }
   }
 }

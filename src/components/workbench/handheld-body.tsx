@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 import { BoardArea, Controls } from "./board-pane";
 import { useSheet } from "./use-sheet";
 
@@ -12,10 +13,12 @@ export const HANDHELD_HEADER =
 
 export function HandheldBody({
   engine = true,
+  stowed = false,
   grip,
   children,
 }: {
   engine?: boolean;
+  stowed?: boolean;
   grip?: ReactNode;
   children: ReactNode;
 }) {
@@ -23,7 +26,12 @@ export function HandheldBody({
 
   return (
     <>
-      <div className="flex shrink-0 justify-center pt-1 short:col-start-1 short:row-span-2 short:row-start-1 short:px-2">
+      <div
+        className={cn(
+          "flex shrink-0 justify-center pt-1 short:col-start-1 short:row-span-2 short:row-start-1 short:px-2",
+          stowed && "hidden",
+        )}
+      >
         <div
           ref={board}
           data-testid="stage"
@@ -35,7 +43,10 @@ export function HandheldBody({
       </div>
       <div
         ref={controls}
-        className="relative z-10 shrink-0 bg-background px-1 short:col-start-1 short:row-start-3"
+        className={cn(
+          "relative z-10 shrink-0 bg-background px-1 short:col-start-1 short:row-start-3",
+          stowed && "hidden",
+        )}
       >
         <Controls roomy />
       </div>
@@ -50,11 +61,12 @@ export function HandheldBody({
         >
           <button
             type="button"
+            disabled={stowed}
             data-sheet-handle
             aria-label="Đổi cỡ bàn cờ"
             aria-expanded={raised}
             onClick={toggle}
-            className="relative flex h-3.5 w-full cursor-grab items-center justify-center outline-none after:absolute after:inset-x-0 after:-top-1 after:-bottom-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:cursor-grabbing short:hidden"
+            className="relative flex h-3.5 w-full cursor-grab items-center justify-center outline-none after:absolute after:inset-x-0 after:-top-1 after:-bottom-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:cursor-grabbing disabled:hidden short:hidden"
           >
             <span
               aria-hidden

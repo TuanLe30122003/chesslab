@@ -81,7 +81,7 @@ const Branch = memo(function Branch({
                 aria-expanded={expandable ? open : undefined}
                 disabled={!expandable}
                 onClick={() => onToggle(childPath, !open)}
-                className="grid size-7 shrink-0 place-items-center rounded text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-0"
+                className="grid size-7 shrink-0 pointer-coarse:size-11 place-items-center rounded text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-0"
               >
                 <ChevronRight
                   className={cn(
@@ -95,7 +95,7 @@ const Branch = memo(function Branch({
                 type="button"
                 onClick={() => showLine(childPath)}
                 aria-current={selected ? "true" : undefined}
-                className="flex min-w-0 flex-1 items-baseline gap-2 rounded py-1 pr-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex min-w-0 flex-1 items-baseline gap-2 rounded py-1 pr-2 text-left outline-none pointer-coarse:min-h-11 pointer-coarse:items-center focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span
                   className={cn(
@@ -136,7 +136,7 @@ const Branch = memo(function Branch({
           <button
             type="button"
             onClick={() => setLimit(children.length)}
-            className="rounded py-1 text-xs text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded py-1 text-xs text-primary pointer-coarse:min-h-11 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
           >
             Thêm {rest} nước khác
           </button>

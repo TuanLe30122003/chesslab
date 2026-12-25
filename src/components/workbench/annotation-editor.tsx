@@ -1,10 +1,16 @@
 "use client";
 
-import { Eraser } from "lucide-react";
+import { Eraser, PencilLine } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { MARK_LABELS, SQUARE_COLORS } from "@/components/board/colors";
+import {
+  ARROW_COLORS,
+  MARK_LABELS,
+  SQUARE_COLORS,
+} from "@/components/board/colors";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { setPen, usePen } from "@/lib/analysis/pen";
 import { GLYPHS, MARK_COLORS } from "@/lib/analysis/tree";
 import { moveNumberLabel } from "@/lib/chess/position";
 import { cn } from "@/lib/utils";
@@ -66,7 +72,75 @@ function CommentEditor({ nodeId }: { nodeId: string }) {
   );
 }
 
+function TouchPen() {
+  const pen = usePen((state) => state.pen);
+
+  useEffect(() => () => setPen(null), []);
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-1">
+        <Button
+          variant={pen ? "default" : "secondary"}
+          aria-pressed={pen !== null}
+          onClick={() => setPen(pen ? null : "green")}
+          className="mr-2"
+        >
+          <PencilLine aria-hidden /> {pen ? "Vẽ xong" : "Vẽ"}
+        </Button>
+        {MARK_COLORS.map((color) => (
+          <button
+            key={color}
+            type="button"
+            aria-label={`Vẽ màu ${MARK_LABELS[color].toLowerCase()}`}
+            aria-pressed={pen === color}
+            onClick={() => setPen(color)}
+            className="grid size-11 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span
+              className={cn(
+                "size-6 rounded-full ring-offset-2 ring-offset-panel transition-shadow",
+                pen === color && "ring-2 ring-foreground",
+              )}
+              style={{ backgroundColor: ARROW_COLORS[color] }}
+            />
+          </button>
+        ))}
+      </div>
+      <p className="text-xs text-muted-foreground">
+        {pen
+          ? "Kéo trên bàn cờ để vẽ mũi tên, chạm một ô để tô màu. Vẽ lại lần nữa để xóa."
+          : "Bật Vẽ để kẻ mũi tên và tô ô bằng ngón tay."}
+      </p>
+    </div>
+  );
+}
+
+function MouseGuide() {
+  return (
+    <>
+      <p className="mb-2 text-xs text-muted-foreground">
+        Kéo chuột phải để vẽ mũi tên, bấm chuột phải để tô ô. Giữ phím để đổi
+        màu:
+      </p>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        {MARK_COLORS.map((color) => (
+          <li key={color} className="flex items-center gap-1.5">
+            <span
+              aria-hidden
+              className={cn("size-3 rounded-[3px]")}
+              style={{ backgroundColor: SQUARE_COLORS[color] }}
+            />
+            {MARK_LABELS[color]}: {MARK_KEYS[color]}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export function AnnotationEditor() {
+  const touch = useMediaQuery("(pointer: coarse)");
   const node = useWorkbench((state) => state.tree.nodes[state.current]);
   const parentFen = useWorkbench((state) =>
     node.parent ? state.tree.nodes[node.parent].fen : null,
@@ -125,22 +199,7 @@ export function AnnotationEditor() {
             <Eraser aria-hidden /> Xóa hết
           </Button>
         </div>
-        <p className="mb-2 text-xs text-muted-foreground">
-          Kéo chuột phải để vẽ mũi tên, bấm chuột phải để tô ô. Giữ phím để đổi
-          màu:
-        </p>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          {MARK_COLORS.map((color) => (
-            <li key={color} className="flex items-center gap-1.5">
-              <span
-                aria-hidden
-                className={cn("size-3 rounded-[3px]")}
-                style={{ backgroundColor: SQUARE_COLORS[color] }}
-              />
-              {MARK_LABELS[color]}: {MARK_KEYS[color]}
-            </li>
-          ))}
-        </ul>
+        {touch ? <TouchPen /> : <MouseGuide />}
       </div>
     </div>
   );

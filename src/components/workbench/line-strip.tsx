@@ -18,7 +18,7 @@ export function LineStrip({ className }: { className?: string }) {
   return (
     <p
       data-testid="line-strip"
-      className={cn("text-sm leading-7", className)}
+      className={cn("text-sm leading-7 pointer-coarse:leading-6", className)}
     >
       {moves.length === 0 && (
         <span className="text-muted-foreground">Thế cờ ban đầu</span>
@@ -37,7 +37,7 @@ export function LineStrip({ className }: { className?: string }) {
               onClick={() => goTo(node.id)}
               aria-current={node.id === current ? "step" : undefined}
               className={cn(
-                "mr-1 rounded px-1 font-medium outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+                "mr-1 rounded px-1 font-medium outline-none pointer-coarse:min-w-9 pointer-coarse:px-1.5 pointer-coarse:py-1.5 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
                 node.id === current &&
                   "bg-primary text-primary-foreground hover:bg-primary",
               )}

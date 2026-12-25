@@ -66,6 +66,7 @@ export interface BoardProps {
   hintColor?: string;
   arrows?: ArrowMark[];
   squares?: Record<string, MarkColor>;
+  pen?: MarkColor | null;
   onMove?: (from: string, to: string, promotion?: PromotionPiece) => boolean;
   onToggleArrow?: (arrow: ArrowMark) => void;
   onToggleSquare?: (square: string, color: MarkColor) => void;
@@ -103,6 +104,7 @@ export const Board = memo(function Board({
   hintColor = ENGINE_ARROW,
   arrows = NO_ARROWS,
   squares = NO_SQUARES,
+  pen = null,
   onMove,
   onToggleArrow,
   onToggleSquare,
@@ -141,14 +143,14 @@ export const Board = memo(function Board({
 
   const handleSquareClick = useCallback(
     ({ square }: SquareHandlerArgs) => {
-      if (!onMove) return;
+      if (!onMove || pen) return;
       if (selected && attempt(selected, square)) return;
       const movable = (status.dests as Map<string, string[]>).has(square);
       setSelection(
         movable && square !== selected ? { fen, square } : null,
       );
     },
-    [attempt, fen, onMove, selected, status.dests],
+    [attempt, fen, onMove, pen, selected, status.dests],
   );
 
   const handleDrop = useCallback(
@@ -255,11 +257,14 @@ export const Board = memo(function Board({
   const drawable = onToggleArrow !== undefined || onToggleSquare !== undefined;
 
   const startDrawing = (event: PointerEvent) => {
-    if (!drawable || event.button !== 2) return;
+    if (!drawable || (event.button !== 2 && !(pen && event.button === 0))) {
+      return;
+    }
     const square = squareAt(event);
     if (!square) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    setDrawing({ from: square, to: square, color: colorFor(event) });
+    const color = pen && event.button === 0 ? pen : colorFor(event);
+    setDrawing({ from: square, to: square, color });
   };
 
   const continueDrawing = (event: PointerEvent) => {
@@ -268,8 +273,8 @@ export const Board = memo(function Board({
     if (square && square !== drawing.to) setDrawing({ ...drawing, to: square });
   };
 
-  const finishDrawing = (event: PointerEvent) => {
-    if (!drawing || event.button !== 2) return;
+  const finishDrawing = () => {
+    if (!drawing) return;
     if (drawing.from === drawing.to) onToggleSquare?.(drawing.from, drawing.color);
     else onToggleArrow?.(drawing);
     setDrawing(null);
@@ -298,7 +303,7 @@ export const Board = memo(function Board({
       arrowOptions: ARROW_OPTIONS,
       clearArrowsOnClick: false,
       clearArrowsOnPositionChange: false,
-      allowDragging: onMove !== undefined,
+      allowDragging: onMove !== undefined && !pen,
       canDragPiece: canDrag,
       onPieceDrag: handleDrag,
       onPieceDrop: handleDrop,
@@ -313,6 +318,7 @@ export const Board = memo(function Board({
       id,
       onMove,
       orientation,
+      pen,
       shownArrows,
       squareStyles,
     ],
@@ -323,6 +329,7 @@ export const Board = memo(function Board({
       ref={frame}
       data-testid="board"
       data-fen={fen}
+      data-pen={pen ?? undefined}
       className="relative aspect-square w-full touch-none overflow-hidden rounded-[4px] select-none [container-type:inline-size]"
       onContextMenu={drawable ? (event) => event.preventDefault() : undefined}
       onPointerDownCapture={startDrawing}
@@ -331,6 +338,13 @@ export const Board = memo(function Board({
       onPointerCancel={() => setDrawing(null)}
     >
       <Chessboard options={options} />
+      {pen && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-10 rounded-[4px] border-3"
+          style={{ borderColor: ARROW_COLORS[pen] }}
+        />
+      )}
       {pendingPromotion && (
         <PromotionPicker
           square={pendingPromotion.to}

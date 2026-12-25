@@ -42,7 +42,7 @@ function CompactActions({ title, study }: { title?: string; study: boolean }) {
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="end"
-          className="w-60 [&_[role=menuitem]]:min-h-11 [&_[role=menuitem]]:gap-3 [&_[role=menuitem]]:px-3"
+          className="w-60"
         >
           <DropdownMenuItem onSelect={() => setOpened("import")}>
             <Import aria-hidden /> Nhập FEN hoặc PGN

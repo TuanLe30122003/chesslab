@@ -58,7 +58,7 @@ export function LevelPick({ elo }: { elo: number }) {
           <>
             <button
               type="button"
-              className="shrink-0 rounded px-0.5 font-semibold outline-none hover:bg-accent focus-visible:ring-1 focus-visible:ring-ring"
+              className="shrink-0 rounded px-0.5 font-semibold outline-none pointer-coarse:py-2 hover:bg-accent focus-visible:ring-1 focus-visible:ring-ring"
               onClick={() => playUciLine([pick.uci])}
             >
               {moveNumberLabel(fen, true)} {san}

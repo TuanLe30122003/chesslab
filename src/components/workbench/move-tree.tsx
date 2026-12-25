@@ -46,7 +46,7 @@ const MoveButton = memo(function MoveButton({
       className={cn(
         "rounded-[4px] px-1.5 py-0.5 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
         wide
-          ? "flex w-full items-baseline justify-between gap-2 px-2 py-1 pointer-coarse:min-h-10 pointer-coarse:items-center"
+          ? "flex w-full items-baseline justify-between gap-2 px-2 py-1 pointer-coarse:relative pointer-coarse:min-h-10 pointer-coarse:items-center pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-0.5"
           : "pointer-coarse:py-2",
         active && "bg-primary text-primary-foreground hover:bg-primary",
       )}
