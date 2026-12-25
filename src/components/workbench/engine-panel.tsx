@@ -29,6 +29,7 @@ import {
   useEngineStore,
 } from "@/lib/engine/store";
 import {
+  threadsAvailable,
   VARIANTS,
   type EnginePower,
   type VariantPreference,
@@ -161,7 +162,7 @@ function EngineSettings() {
               {Object.entries(VARIANTS)
                 .filter(
                   ([, { threaded }]) =>
-                    !threaded || globalThis.crossOriginIsolated,
+                    !threaded || threadsAvailable(),
                 )
                 .map(([value, { label }]) => (
                   <SelectItem key={value} value={value}>

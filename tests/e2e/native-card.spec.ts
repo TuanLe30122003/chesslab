@@ -115,6 +115,20 @@ test("unpinning and leaving the page both remove the app's card", async ({
   await expect.poll(() => card(page)).toBeNull();
 });
 
+test("the engine runs when iOS claims isolation without shared memory", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "crossOriginIsolated", { value: true });
+    Object.defineProperty(window, "SharedArrayBuffer", { value: undefined });
+  });
+  await page.route("**/api/analysis/lookup", (route) => route.abort());
+  await page.reload();
+  await expect(page.getByText(/Độ sâu \d+\/\d+/)).toBeVisible();
+  await page.getByRole("button", { name: "Cài đặt engine" }).click();
+  await expect(page.getByText(/Đang dùng: .*1 luồng/)).toBeVisible();
+});
+
 test("says why the app could not show the card", async ({ page }) => {
   await page.evaluate(() => {
     (window as unknown as AppWindow).appRefuses = "Hãy bật trong Cài đặt";

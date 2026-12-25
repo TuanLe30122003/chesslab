@@ -16,7 +16,11 @@ import {
   type Score,
 } from "@/lib/engine/score";
 import { parseBestMove, parseInfo } from "@/lib/engine/uci";
-import { resolveVariant, resourcesFor } from "@/lib/engine/variants";
+import {
+  resolveVariant,
+  resourcesFor,
+  threadsAvailable,
+} from "@/lib/engine/variants";
 
 const cp = (value: number): Score => ({ type: "cp", value });
 
@@ -170,6 +174,15 @@ describe("engine variants", () => {
     expect(resolveVariant("auto", false)).toBe("lite-single");
     expect(resolveVariant("full", false)).toBe("lite-single");
     expect(resolveVariant("auto", true)).toBe("lite");
+  });
+
+  it("needs shared memory as well as isolation, unlike iOS 27 reports", () => {
+    vi.stubGlobal("crossOriginIsolated", true);
+    expect(threadsAvailable()).toBe(true);
+    vi.stubGlobal("SharedArrayBuffer", undefined);
+    expect(threadsAvailable()).toBe(false);
+    vi.unstubAllGlobals();
+    expect(threadsAvailable()).toBe(false);
   });
 
   it("leaves cores free for the interface", () => {

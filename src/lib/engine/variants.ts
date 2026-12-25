@@ -32,11 +32,15 @@ export const VARIANTS: Record<EngineVariant, VariantInfo> = {
   },
 };
 
+export const threadsAvailable = () =>
+  globalThis.crossOriginIsolated === true &&
+  typeof SharedArrayBuffer !== "undefined";
+
 export function resolveVariant(
   preference: VariantPreference,
-  isolated: boolean,
+  threads: boolean,
 ): EngineVariant {
-  if (!isolated) return "lite-single";
+  if (!threads) return "lite-single";
   return preference === "auto" ? "lite" : preference;
 }
 

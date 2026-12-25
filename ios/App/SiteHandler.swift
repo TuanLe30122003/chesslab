@@ -67,9 +67,6 @@ final class SiteHandler: NSObject, WKURLSchemeHandler {
                 headerFields: [
                     "Content-Type": Site.contentType(of: file),
                     "Content-Length": String(data.count),
-                    "Cross-Origin-Opener-Policy": "same-origin",
-                    "Cross-Origin-Embedder-Policy": "require-corp",
-                    "Cross-Origin-Resource-Policy": "same-origin",
                 ]
             )!
             task.didReceive(response)

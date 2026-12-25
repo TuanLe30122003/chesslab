@@ -14,6 +14,7 @@ import type { InfoLine } from "./uci";
 import {
   resolveVariant,
   resourcesFor,
+  threadsAvailable,
   VARIANTS,
   type EnginePower,
   type EngineVariant,
@@ -155,8 +156,7 @@ function publishLive(live: LiveSearch | null) {
 function ensureEngine(): Engine {
   if (engine) return engine;
   const { preference, power } = get();
-  const isolated = globalThis.crossOriginIsolated === true;
-  const variant = resolveVariant(preference, isolated);
+  const variant = resolveVariant(preference, threadsAvailable());
   const { threads, hash } = resourcesFor(
     power,
     variant,
