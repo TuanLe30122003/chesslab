@@ -96,6 +96,42 @@ test("the engine can be switched off", async ({ page }) => {
   await expect(page.getByText(/Độ sâu \d+\/\d+/)).toBeHidden();
 });
 
+test("an Elo level changes the suggested move but not the score", async ({
+  page,
+}) => {
+  const caption = page.getByTestId("engine-caption");
+  const badge = page.getByRole("region", { name: "Stockfish" }).locator("header");
+  await expect(caption).toContainText("Độ sâu 18/18");
+  const score = (await badge.innerText()).split("\n")[0];
+  await expect(page.getByTestId("level-pick")).toBeHidden();
+
+  await page.getByRole("button", { name: "Cài đặt engine" }).click();
+  await page.getByRole("button", { name: "1400", exact: true }).click();
+  await expect(page.getByTestId("engine-elo")).toHaveText("1400 Elo");
+  await page.keyboard.press("Escape");
+  const pick = page.getByTestId("level-pick");
+  await expect(pick).toHaveAttribute("data-move", /^[a-h][1-8][a-h][1-8]$/);
+  await expect(pick).toContainText("1400");
+  await expect(caption).toContainText("Độ sâu 18/18");
+  expect((await badge.innerText()).split("\n")[0]).toBe(score);
+
+  const seen = new Set<string | null>();
+  await expect
+    .poll(async () => {
+      seen.add(await pick.getAttribute("data-move"));
+      const again = page.getByRole("button", { name: "Chọn lại" });
+      if (await again.isEnabled()) await again.click();
+      return [...seen].filter(Boolean).length;
+    })
+    .toBeGreaterThan(1);
+
+  await page.reload();
+  await expect(pick).toContainText("1400");
+  await page.getByRole("button", { name: "Cài đặt engine" }).click();
+  await page.getByRole("button", { name: "Tối đa", exact: true }).click();
+  await expect(pick).toBeHidden();
+});
+
 test("lists the five best moves of the position on the board", async ({
   page,
 }) => {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { positionKey, START_FEN } from "@/lib/chess/position";
+import { playUci, positionKey, START_FEN } from "@/lib/chess/position";
 import { parseMoves } from "@/lib/chess/notation";
 import { Engine } from "@/lib/engine/engine";
 import {
@@ -15,6 +15,7 @@ import {
   winningChances,
   type Score,
 } from "@/lib/engine/score";
+import { behindBest, pickKey, pickScore } from "@/lib/engine/strength";
 import { parseBestMove, parseInfo } from "@/lib/engine/uci";
 import {
   resolveVariant,
@@ -139,6 +140,8 @@ describe("nextTask", () => {
     line,
     depth: 20,
     multipv: 3,
+    elo: null,
+    picks: {},
     surveyAllowed: true,
   };
 
@@ -159,6 +162,57 @@ describe("nextTask", () => {
       "4:survey:14",
       "2:deepen:20",
     ]);
+  });
+
+  it("asks for the limited move right after the first look", () => {
+    const key = positionKey(line[2]);
+    const evaluations = { [key]: evaluation(14, 3) };
+    expect(nextTask({ ...base, evaluations, elo: 1600 })).toMatchObject({
+      key,
+      elo: 1600,
+      purpose: "pick",
+    });
+    const picks = {
+      [pickKey(key, 1600)]: { uci: "e2e4", fen: line[3] },
+    };
+    expect(nextTask({ ...base, evaluations, elo: 1600, picks })).toMatchObject({
+      key: positionKey(line[1]),
+      elo: null,
+      purpose: "survey",
+    });
+    expect(nextTask({ ...base, evaluations, elo: 2000, picks })).toMatchObject({
+      elo: 2000,
+      purpose: "pick",
+    });
+  });
+
+  it("grades a limited move the engine did not list", () => {
+    const key = positionKey(line[2]);
+    const after = playUci(line[2], "a2a3")!.fen;
+    const picks = { [pickKey(key, 1600)]: { uci: "a2a3", fen: after } };
+    const evaluations: Record<string, PositionEval> = {
+      [key]: evaluation(14, 3),
+    };
+    const input = { ...base, evaluations, elo: 1600, picks };
+    expect(nextTask(input)).toMatchObject({ fen: after, elo: null, depth: 14 });
+    expect(pickScore(picks[pickKey(key, 1600)], evaluations[key], evaluations)).toBeNull();
+    evaluations[positionKey(after)] = {
+      ...evaluation(14, 1),
+      lines: [{ score: cp(-35), depth: 14, pv: ["d7d5"] }],
+    };
+    expect(
+      pickScore(picks[pickKey(key, 1600)], evaluations[key], evaluations),
+    ).toEqual(cp(-35));
+    expect(behindBest(line[2], cp(20), cp(-35))).toBe(55);
+    expect(behindBest(line[1], cp(20), cp(-35))).toBe(0);
+  });
+
+  it("leaves finished games alone at every level", () => {
+    const mate = parseMoves("f3 e5 g4 Qh4").moves.at(-1)!.fen;
+    const evaluations = { [positionKey(mate)]: terminalEval(mate)! };
+    expect(
+      nextTask({ ...base, current: mate, line: [mate], evaluations, elo: 1600 }),
+    ).toBeNull();
   });
 
   it("does nothing when everything is already cached", () => {
@@ -267,6 +321,35 @@ describe("Engine", () => {
     worker.emit("info depth 20 multipv 1 score cp 12 nodes 1 pv d2d4");
     worker.emit("bestmove d2d4");
     expect(await third).toMatchObject({ completed: true, best: "d2d4" });
+  });
+
+  it("limits its strength only for the searches that ask for it", async () => {
+    const { engine, worker } = start();
+    const request = { fen: START_FEN, depth: 12, multipv: 1 };
+    const settle = async (search: Promise<unknown>) => {
+      worker.emit("bestmove e2e4");
+      await search;
+    };
+    await settle(engine.search(request));
+    expect(worker.sent.join("\n")).not.toContain("UCI_");
+
+    let from = worker.sent.length;
+    await settle(engine.search({ ...request, elo: 1600 }));
+    expect(worker.sent.slice(from)).toEqual([
+      "setoption name UCI_LimitStrength value true",
+      "setoption name UCI_Elo value 1600",
+      "ucinewgame",
+      `position fen ${START_FEN}`,
+      "go depth 12",
+    ]);
+
+    from = worker.sent.length;
+    await settle(engine.search(request));
+    expect(worker.sent.slice(from)).toEqual([
+      "setoption name UCI_LimitStrength value false",
+      `position fen ${START_FEN}`,
+      "go depth 12",
+    ]);
   });
 
   it("releases pending searches when disposed", async () => {

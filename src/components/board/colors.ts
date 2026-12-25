@@ -22,3 +22,4 @@ export const MARK_LABELS: Record<MarkColor, string> = {
 };
 
 export const ENGINE_ARROW = "#4aa3c7";
+export const LEVEL_ARROW = "#9775fa";

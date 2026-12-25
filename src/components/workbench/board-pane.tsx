@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { Board } from "@/components/board/board";
+import { ENGINE_ARROW, LEVEL_ARROW } from "@/components/board/colors";
 import { EvalBar } from "@/components/board/eval-bar";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,6 +24,7 @@ import {
 } from "@/components/ui/tooltip";
 import { positionKey } from "@/lib/chess/position";
 import { useEngineStore } from "@/lib/engine/store";
+import { pickKey } from "@/lib/engine/strength";
 import { cn } from "@/lib/utils";
 import { useWorkbench } from "./context";
 import { useCurrentScore } from "./use-review";
@@ -59,9 +61,15 @@ function ConnectedBoard({ engine }: { engine: boolean }) {
   const toggleArrow = useWorkbench((state) => state.toggleArrow);
   const toggleSquare = useWorkbench((state) => state.toggleSquare);
   const key = positionKey(node.fen);
-  const hint = useEngineStore((state) =>
-    engine && state.enabled ? (state.evaluations[key]?.best ?? null) : null,
-  );
+  const limited = useEngineStore((state) => state.elo !== null);
+  const hint = useEngineStore((state) => {
+    if (!engine || !state.enabled) return null;
+    const move =
+      state.elo === null
+        ? state.evaluations[key]?.best
+        : state.picks[pickKey(key, state.elo)]?.uci;
+    return move ?? null;
+  });
 
   return (
     <Board
@@ -69,6 +77,7 @@ function ConnectedBoard({ engine }: { engine: boolean }) {
       orientation={orientation}
       lastMove={node.move}
       hint={hint}
+      hintColor={limited ? LEVEL_ARROW : ENGINE_ARROW}
       arrows={node.arrows}
       squares={node.squares}
       onMove={play}

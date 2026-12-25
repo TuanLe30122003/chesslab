@@ -1,6 +1,7 @@
 import { turnOf, uciLineToSan } from "../chess/position";
 import type { EvalLine } from "./evaluation";
 import { judgeMove, type Score, type Verdict } from "./score";
+import { behindBest } from "./strength";
 
 export const TOP_MOVE_COUNT = 5;
 
@@ -17,7 +18,6 @@ export interface TopMove {
 
 export function topMoves(fen: string, lines: EvalLine[]): TopMove[] {
   const mover = turnOf(fen);
-  const sign = mover === "white" ? 1 : -1;
   const best = lines[0];
   const distinct = lines.filter(
     ({ pv }, index) => lines.findIndex((line) => line.pv[0] === pv[0]) === index,
@@ -39,10 +39,7 @@ export function topMoves(fen: string, lines: EvalLine[]): TopMove[] {
           played: pv[0],
           inBook: false,
         }).verdict,
-        behind:
-          best.score.type === "cp" && score.type === "cp"
-            ? Math.max(0, sign * (best.score.value - score.value))
-            : null,
+        behind: behindBest(fen, best.score, score),
         continuation,
       },
     ];

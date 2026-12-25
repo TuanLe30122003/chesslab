@@ -63,6 +63,7 @@ export interface BoardProps {
   orientation: Side;
   lastMove?: { from: string; to: string } | null;
   hint?: string | null;
+  hintColor?: string;
   arrows?: ArrowMark[];
   squares?: Record<string, MarkColor>;
   onMove?: (from: string, to: string, promotion?: PromotionPiece) => boolean;
@@ -99,6 +100,7 @@ export const Board = memo(function Board({
   orientation,
   lastMove = null,
   hint = null,
+  hintColor = ENGINE_ARROW,
   arrows = NO_ARROWS,
   squares = NO_SQUARES,
   onMove,
@@ -226,7 +228,7 @@ export const Board = memo(function Board({
       list.unshift({
         startSquare: hint.slice(0, 2),
         endSquare: hint.slice(2, 4),
-        color: ENGINE_ARROW,
+        color: hintColor,
       });
     }
     if (drawing && drawing.from !== drawing.to) {
@@ -237,7 +239,7 @@ export const Board = memo(function Board({
       });
     }
     return list;
-  }, [arrows, drawing, hint]);
+  }, [arrows, drawing, hint, hintColor]);
 
   const squareAt = (event: PointerEvent): string | null => {
     const bounds = frame.current?.getBoundingClientRect();

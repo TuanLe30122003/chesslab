@@ -13,6 +13,7 @@ export interface SearchRequest {
   fen: string;
   depth: number;
   multipv: number;
+  elo?: number | null;
   onUpdate?: (lines: InfoLine[]) => void;
 }
 
@@ -36,6 +37,7 @@ export class Engine {
   private queued: Job | null = null;
   private ready = false;
   private multipv = 0;
+  private elo: number | null = null;
   private disposed = false;
 
   constructor(private readonly options: EngineOptions) {
@@ -100,8 +102,18 @@ export class Engine {
       this.multipv = job.multipv;
       this.send(`setoption name MultiPV value ${job.multipv}`);
     }
+    this.limitStrength(job.elo ?? null);
     this.send(`position fen ${job.fen}`);
     this.send(`go depth ${job.depth}`);
+  }
+
+  private limitStrength(elo: number | null) {
+    if (this.elo !== elo) {
+      this.elo = elo;
+      this.send(`setoption name UCI_LimitStrength value ${elo !== null}`);
+      if (elo !== null) this.send(`setoption name UCI_Elo value ${elo}`);
+    }
+    if (elo !== null) this.send("ucinewgame");
   }
 
   private receive(line: string) {

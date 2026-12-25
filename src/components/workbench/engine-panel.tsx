@@ -37,7 +37,9 @@ import {
 import { asset, STATIC_SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { useWorkbench } from "./context";
+import { LevelPick } from "./level-pick";
 import { ScoreBadge } from "./score-badge";
+import { StrengthControl } from "./strength-control";
 import { useCurrentLines } from "./use-current-lines";
 
 const POWER_LABELS: Record<EnginePower, string> = {
@@ -100,6 +102,7 @@ function EngineSettings() {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 space-y-4">
+        <StrengthControl />
         <div className="space-y-2">
           <div className="flex justify-between text-sm">
             <Label id="engine-depth">Độ sâu</Label>
@@ -208,6 +211,7 @@ export function EnginePanel() {
   const status = useEngineStore((state) => state.status);
   const error = useEngineStore((state) => state.error);
   const multipv = useEngineStore((state) => state.multipv);
+  const elo = useEngineStore((state) => state.elo);
   const target = useEngineStore((state) => state.depth);
   const surveying = useEngineStore((state) => state.surveying);
   const configure = useEngineStore((state) => state.configure);
@@ -265,6 +269,9 @@ export function EnginePanel() {
             Thử khởi động lại
           </Button>
         </div>
+      )}
+      {enabled && !terminal && status !== "error" && elo !== null && (
+        <LevelPick elo={elo} />
       )}
       {enabled && !terminal && status !== "error" && (
         <ol

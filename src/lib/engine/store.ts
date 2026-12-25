@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { positionKey } from "../chess/position";
+import { playUci, positionKey } from "../chess/position";
 import { lookupAnalyses, rememberAnalysis } from "./cache-client";
 import { Engine } from "./engine";
 import {
@@ -10,6 +10,7 @@ import {
   type PositionEval,
 } from "./evaluation";
 import { nextTask, type Task } from "./scheduler";
+import { pickKey, type LevelPick } from "./strength";
 import type { InfoLine } from "./uci";
 import {
   resolveVariant,
@@ -35,6 +36,7 @@ interface EngineSettings {
   enabled: boolean;
   depth: number;
   multipv: number;
+  elo: number | null;
   power: EnginePower;
   preference: VariantPreference;
 }
@@ -45,6 +47,7 @@ export interface EngineState extends EngineSettings {
   variant: EngineVariant;
   threads: number;
   evaluations: Record<string, PositionEval>;
+  picks: Record<string, LevelPick>;
   live: LiveSearch | null;
   surveying: boolean;
   configure: (patch: Partial<EngineSettings>) => void;
@@ -62,6 +65,7 @@ export const useEngineStore = create<EngineState>()(
       enabled: true,
       depth: 18,
       multipv: 3,
+      elo: null,
       power: "balanced",
       preference: "auto",
       status: "off",
@@ -69,6 +73,7 @@ export const useEngineStore = create<EngineState>()(
       variant: "lite-single",
       threads: 1,
       evaluations: {},
+      picks: {},
       live: null,
       surveying: false,
       configure: (patch) => {
@@ -80,10 +85,11 @@ export const useEngineStore = create<EngineState>()(
     {
       name: "chesslab-engine",
       skipHydration: true,
-      partialize: ({ enabled, depth, multipv, power, preference }) => ({
+      partialize: ({ enabled, depth, multipv, elo, power, preference }) => ({
         enabled,
         depth,
         multipv,
+        elo,
         power,
         preference,
       }),
@@ -164,7 +170,7 @@ function ensureEngine(): Engine {
   );
   if (VARIANTS[variant].cacheId !== cacheId()) {
     checked = new Set();
-    set({ evaluations: {} });
+    set({ evaluations: {}, picks: {} });
   }
   set({ status: "loading", error: null, variant, threads });
   engine = new Engine({
@@ -191,6 +197,32 @@ function disposeEngine() {
 
 function restart() {
   disposeEngine();
+  pump();
+}
+
+async function pickMove(task: Task, elo: number) {
+  const worker = ensureEngine();
+  running = task;
+  set({ surveying: false });
+  publishLive(null);
+  const { best, completed } = await worker.search({
+    fen: task.fen,
+    depth: task.depth,
+    multipv: task.multipv,
+    elo,
+  });
+  if (worker !== engine || running !== task) return;
+  running = null;
+  const move = completed && best ? playUci(task.fen, best) : null;
+  if (!move) return;
+  const terminal = terminalEval(move.fen);
+  if (terminal) store([[positionKey(move.fen), terminal, true]]);
+  set(({ picks }) => ({
+    picks: {
+      ...picks,
+      [pickKey(task.key, elo)]: { uci: move.uci, fen: move.fen },
+    },
+  }));
   pump();
 }
 
@@ -252,6 +284,8 @@ function pump() {
     evaluations: state.evaluations,
     depth: state.depth,
     multipv: linesWanted(),
+    elo: state.elo,
+    picks: state.picks,
     surveyAllowed: lookups === 0,
   });
   if (!task) {
@@ -265,11 +299,12 @@ function pump() {
     running &&
     running.key === task.key &&
     running.multipv === task.multipv &&
-    running.depth === task.depth
+    running.depth === task.depth &&
+    running.elo === task.elo
   ) {
     return;
   }
-  void run(task);
+  void (task.elo === null ? run(task) : pickMove(task, task.elo));
 }
 
 async function lookup(keys: string[]) {
@@ -319,6 +354,15 @@ export function requestLines(lines: number) {
     lineRequests.delete(request);
     pump();
   };
+}
+
+export function pickAgain() {
+  const { elo, picks } = get();
+  if (!context || elo === null) return;
+  const { [pickKey(positionKey(context.current), elo)]: previous, ...rest } =
+    picks;
+  if (previous) set({ picks: rest });
+  pump();
 }
 
 export function retryEngine() {
